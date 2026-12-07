@@ -1,6 +1,6 @@
 # Agents
 
-Agent skills and tooling by [hibatillah](https://github.com/hibatillah). Skills and commands are available now; subagents and hooks will follow.
+Agent skills and tooling by [hibatillah](https://github.com/hibatillah). Skills, commands and a desktop theme are available now; subagents will follow.
 
 ## Install
 
@@ -38,6 +38,12 @@ npx skills add hibatillah/agents
 | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | `/hibatillah:docker-cleanup` | Windows only. Prune Docker build cache, then compact the Docker Desktop (WSL2) VHDX so freed disk space returns to Windows. |
 
+## Available themes
+
+| Theme           | What it's for                                                                                                                                                                                   |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `dithered-blue` | Claude desktop app, Code tab. A dimmed blue gradient behind the conversation, with thin-bordered bubbles for your messages and tool calls. It loads with the plugin; the terminal draws no theme. |
+
 ## Structure
 
 ```text
@@ -46,6 +52,9 @@ npx skills add hibatillah/agents
 └── marketplace.json   marketplace listing
 commands/
 └── docker-cleanup.md  /hibatillah:docker-cleanup
+hooks/
+├── hooks.json         hooks module list
+└── dithered-blue.tsx  desktop theme: backdrop and bubble style
 scripts/
 └── docker-reclaim.ps1 VHDX compact helper, called by docker-cleanup
 skills/tone/
