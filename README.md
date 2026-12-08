@@ -50,9 +50,9 @@ Themes draw in the Claude desktop app's Code tab only; the terminal draws none. 
 Pick the theme for new sessions in the plugin's `theme` setting (a picker, with `off` to turn themes off). Switch the current session with a command, which also saves the choice to that setting:
 
 ```bash
-/hibatillah:look cobalt
-/hibatillah:look off
-/hibatillah:look
+/look cobalt
+/look off
+/look
 ```
 
 The last form lists the available themes and the current one. To add a theme, add an entry to `hooks/themes.ts` and its name to `userConfig.theme.options` in `plugin.json`.
@@ -67,7 +67,7 @@ commands/
 └── docker-cleanup.md  /hibatillah:docker-cleanup
 hooks/
 ├── hooks.json         hooks module list
-├── theme.tsx          theme setting, /hibatillah:look command, backdrop drawing
+├── theme.tsx          theme setting, /look command, backdrop drawing
 ├── themes.ts          the themes: names, look, backdrop SVG
 └── theme.test.tsx     tests for the look command
 scripts/
