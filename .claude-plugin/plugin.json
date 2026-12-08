@@ -1,5 +1,14 @@
 {
   "name": "hibatillah",
   "description": "Personal agent skills and tooling",
-  "author": { "name": "hibatillah" }
+  "author": { "name": "hibatillah" },
+  "userConfig": {
+    "theme": {
+      "type": "string",
+      "title": "Theme",
+      "description": "Desktop app theme for new sessions. Switch in a session with /hibatillah:look <name>.",
+      "default": "dithered-blue",
+      "options": ["dithered-blue", "cobalt", "off"]
+    }
+  }
 }
