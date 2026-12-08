@@ -28,9 +28,11 @@ npx skills add hibatillah/agents
 
 ## Available skills
 
-| Skill  | What it's for                                                                                                                                                                  |
-| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `tone` | Write and rewrite prose in Hibatillah's voice, in English by default or Indonesian on request. Keeps the facts, and adds no motives, results, or promises that were not given. |
+| Skill        | What it's for                                                                                                                                                                                                                         |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tone`       | Write and rewrite prose in Hibatillah's voice, in English by default or Indonesian on request. Keeps the facts, and adds no motives, results, or promises that were not given.                                                       |
+| `add-issues` | Turn a discussion into tracker issues written as decision-locked specs (decisions with rejected alternatives, anchors, contracts, acceptance checklist). Needs a tracker the project uses, such as an MCP connector or a CLI.        |
+| `run-issues` | Fetch tracker issues, check each spec against current code, group them into PR batches, confirm the plan once, then implement every batch to its PR, gated on each issue's acceptance checklist. Needs a tracker and a git host CLI. |
 
 ## Available commands
 
@@ -57,6 +59,11 @@ hooks/
 └── dithered-blue.tsx  desktop theme: backdrop and bubble style
 scripts/
 └── docker-reclaim.ps1 VHDX compact helper, called by docker-cleanup
+skills/add-issues/
+└── SKILL.md           spec template, sizing gate, publish to the project's tracker
+skills/run-issues/
+├── SKILL.md           fetch, group, confirm, implement, tick acceptance, open PRs
+└── stacked-prs.md     GitHub stack registration, read only for stacked batches
 skills/tone/
 ├── SKILL.md         scope, language choice, rules shared by both languages
 ├── en.md            English rules
