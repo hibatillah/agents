@@ -1,6 +1,6 @@
 # Agents
 
-Agent skills and tooling by [hibatillah](https://github.com/hibatillah). Skills, commands and a desktop theme are available now; subagents will follow.
+Agent skills and tooling by [hibatillah](https://github.com/hibatillah). Skills, commands and desktop themes are available now; subagents will follow.
 
 ## Install
 
@@ -38,13 +38,27 @@ npx skills add hibatillah/agents
 
 | Command                      | What it's for                                                                                                                       |
 | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `/hibatillah:theme`          | Show or switch the desktop theme: `/hibatillah:theme cobalt`, `off`, or no argument to list. Saves the choice for new sessions. |
 | `/hibatillah:docker-cleanup` | Windows only. Prune Docker build cache, then compact the Docker Desktop (WSL2) VHDX so freed disk space returns to Windows. |
 
 ## Available themes
 
-| Theme           | What it's for                                                                                                                                                                                   |
-| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `dithered-blue` | Claude desktop app, Code tab. A dimmed blue gradient behind the conversation, with thin-bordered bubbles for your messages and tool calls. It loads with the plugin; the terminal draws no theme. |
+Themes draw in the Claude desktop app's Code tab only; the terminal draws none. One theme is active at a time.
+
+| Theme           | What it's for                                                                                                                  |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `dithered-blue` | A dimmed blue gradient behind the conversation, with thin-bordered bubbles for your messages and tool calls. The default.      |
+| `cobalt`        | The same treatment on a more saturated blue image, with an 80% dark layer so its pale corner never reads as white.             |
+
+Pick the theme for new sessions in the plugin's `theme` setting (a picker, with `off` to turn themes off). Switch the current session with a command, which also saves the choice to that setting:
+
+```bash
+/hibatillah:theme cobalt
+/hibatillah:theme off
+/hibatillah:theme
+```
+
+The last form lists the available themes and the current one. To add a theme, add an entry to `hooks/themes.ts` and its name to `userConfig.theme.options` in `plugin.json`.
 
 ## Structure
 
@@ -53,10 +67,13 @@ npx skills add hibatillah/agents
 ├── plugin.json        plugin manifest
 └── marketplace.json   marketplace listing
 commands/
-└── docker-cleanup.md  /hibatillah:docker-cleanup
+├── docker-cleanup.md  /hibatillah:docker-cleanup
+└── theme.md           /hibatillah:theme, answered by hooks/theme.tsx
 hooks/
 ├── hooks.json         hooks module list
-└── dithered-blue.tsx  desktop theme: backdrop and bubble style
+├── theme.tsx          theme setting, /hibatillah:theme command, backdrop drawing
+├── themes.ts          the themes: names, look, backdrop SVG
+└── theme.test.tsx     tests for the theme command
 scripts/
 └── docker-reclaim.ps1 VHDX compact helper, called by docker-cleanup
 skills/add-issues/

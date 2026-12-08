@@ -1,1 +1,1 @@
-{ "modules": ["./dithered-blue.tsx"] }
+{ "modules": ["./theme.tsx"] }
