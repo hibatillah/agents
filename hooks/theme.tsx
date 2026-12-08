@@ -8,17 +8,12 @@ const DEFAULT = 'dithered-blue'
 const SETTING = 'hibatillah.theme'
 
 export const register: Register = (on, options) => {
-  // The `theme` setting picks the theme for each new session; the look command changes it.
+  // The `theme` setting picks the theme for each new session; /hibatillah:theme changes it.
   let current = String(options.theme ?? DEFAULT)
 
   const names = () => `${Object.keys(THEMES).join(', ')}, ${OFF}`
 
   on('session.start', async ($, e, next) => {
-    await $.command.register({
-      name: 'look',
-      description: 'Show or switch the theme: /look <name> or /look off',
-    })
-
     // `off` sets nothing: clearing here would wipe a theme another plugin set.
     const theme = THEMES[current]
 
@@ -34,7 +29,12 @@ export const register: Register = (on, options) => {
     return next(e)
   })
 
-  on('command.run', { command: 'look' }, async ($, e) => {
+  // commands/theme.md is the command (/hibatillah:theme); this hook answers it. It matches the prefixed name only, so the built-in /theme is left alone.
+  on('command.run', async ($, e, next) => {
+    if (e.command !== 'hibatillah:theme') {
+      return next(e)
+    }
+
     const name = e.args.trim()
 
     if (name === '') {

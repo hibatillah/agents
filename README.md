@@ -36,6 +36,7 @@ npx skills add hibatillah/agents
 
 | Command                      | What it's for                                                                                                                       |
 | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `/hibatillah:theme`          | Show or switch the desktop theme: `/hibatillah:theme cobalt`, `off`, or no argument to list. Saves the choice for new sessions. |
 | `/hibatillah:docker-cleanup` | Windows only. Prune Docker build cache, then compact the Docker Desktop (WSL2) VHDX so freed disk space returns to Windows. |
 
 ## Available themes
@@ -50,9 +51,9 @@ Themes draw in the Claude desktop app's Code tab only; the terminal draws none. 
 Pick the theme for new sessions in the plugin's `theme` setting (a picker, with `off` to turn themes off). Switch the current session with a command, which also saves the choice to that setting:
 
 ```bash
-/look cobalt
-/look off
-/look
+/hibatillah:theme cobalt
+/hibatillah:theme off
+/hibatillah:theme
 ```
 
 The last form lists the available themes and the current one. To add a theme, add an entry to `hooks/themes.ts` and its name to `userConfig.theme.options` in `plugin.json`.
@@ -64,12 +65,13 @@ The last form lists the available themes and the current one. To add a theme, ad
 ├── plugin.json        plugin manifest
 └── marketplace.json   marketplace listing
 commands/
-└── docker-cleanup.md  /hibatillah:docker-cleanup
+├── docker-cleanup.md  /hibatillah:docker-cleanup
+└── theme.md           /hibatillah:theme, answered by hooks/theme.tsx
 hooks/
 ├── hooks.json         hooks module list
-├── theme.tsx          theme setting, /look command, backdrop drawing
+├── theme.tsx          theme setting, /hibatillah:theme command, backdrop drawing
 ├── themes.ts          the themes: names, look, backdrop SVG
-└── theme.test.tsx     tests for the look command
+└── theme.test.tsx     tests for the theme command
 scripts/
 └── docker-reclaim.ps1 VHDX compact helper, called by docker-cleanup
 skills/tone/

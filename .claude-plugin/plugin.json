@@ -6,7 +6,7 @@
     "theme": {
       "type": "string",
       "title": "Theme",
-      "description": "Desktop app theme for new sessions. Switch in a session with /look <name>.",
+      "description": "Desktop app theme for new sessions. Switch in a session with /hibatillah:theme <name>.",
       "default": "dithered-blue",
       "options": ["dithered-blue", "cobalt", "off"]
     }
