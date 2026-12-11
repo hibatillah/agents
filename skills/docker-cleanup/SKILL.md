@@ -1,4 +1,5 @@
 ---
+name: docker-cleanup
 description: Prune Docker build cache, then compact the Docker Desktop (WSL2) VHDX so freed disk space returns to Windows
 disable-model-invocation: true
 ---

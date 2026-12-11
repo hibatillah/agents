@@ -29,7 +29,7 @@ export const register: Register = (on, options) => {
     return next(e)
   })
 
-  // commands/theme.md is the command (/hibatillah:theme); this hook answers it. It matches the prefixed name only, so the built-in /theme is left alone.
+  // skills/theme/SKILL.md is the command (/hibatillah:theme); this hook answers it. It matches the prefixed name only, so the built-in /theme is left alone.
   on('command.run', async ($, e, next) => {
     if (e.command !== 'hibatillah:theme') {
       return next(e)

@@ -8,7 +8,7 @@ const start = async ($: any, on: any, options?: any) => {
 
 test('the theme command lists themes and rejects an unknown name', async ($, on) => {
   const sets: unknown[] = []
-  on('theme.set', (_, e) => (sets.push(e), { value: { isDrawn: true } }))
+  on('theme.set', (_, e) => (sets.push(e), { value: { isDrawn: true, requestId: 'test' } }))
   await start($, on)
   expect(sets.length).toBe(1)
 
@@ -21,7 +21,7 @@ test('the theme command lists themes and rejects an unknown name', async ($, on)
 test('switching sets the theme and saves the setting', async ($, on) => {
   const sets: any[] = []
   const saved: any[] = []
-  on('theme.set', (_, e) => (sets.push(e), { value: { isDrawn: true } }))
+  on('theme.set', (_, e) => (sets.push(e), { value: { isDrawn: true, requestId: 'test' } }))
   on('config.set', (_, e) => (saved.push(e), { value: e.value }))
   await start($, on)
 

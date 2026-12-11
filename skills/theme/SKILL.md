@@ -1,6 +1,8 @@
 ---
+name: theme
 description: Show or switch the desktop theme (dithered-blue, cobalt, off)
 argument-hint: "[theme-name | off]"
+disable-model-invocation: true
 ---
 
 The plugin's hooks module answers this command and switches the theme itself.
