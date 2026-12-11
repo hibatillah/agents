@@ -1,91 +1,68 @@
 # Agents
 
-Agent skills and tooling by [hibatillah](https://github.com/hibatillah). Skills, commands and desktop themes are available now; subagents will follow.
+Agent skills and tooling by [hibatillah](https://github.com/hibatillah). Skills and desktop themes are available now; subagents will follow.
 
 ## Install
 
-### Claude Code plugin (recommended)
+### Claude Code (CLI)
 
 Installs everything in this repo as one plugin, including future subagents and hooks. Updates come with one command.
 
 ```bash
 /plugin marketplace add hibatillah/agents
 /plugin install hibatillah@hibatillah-agents
-
-# Update later
-/plugin marketplace update hibatillah-agents
-/reload-plugins
 ```
+
+### Claude desktop app (Code tab)
+
+1. Add the marketplace once from a terminal with `claude plugin marketplace add hibatillah/agents`. It is saved to user settings, which the desktop app reads too.
+2. In a local session in the Code tab, click **+** next to the prompt box and choose **Add plugins** (or **Plugins**, then **Browse plugins**).
+3. Select **hibatillah** and pick a scope: user, project or local.
 
 ### Generic skills only
 
-For other agents, or to pick individual skills. This installs skills only, not commands or subagents.
+For other agents, or to pick individual skills. This installs skills only, not hooks, themes or subagents.
 
 ```bash
 # Select skills interactively
 npx skills add hibatillah/agents
 ```
 
-## Available skills
+## What's inside
 
-| Skill        | What it's for                                                                                                                                                                                                                         |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `tone`       | Write and rewrite prose in Hibatillah's voice, in English by default or Indonesian on request. Keeps the facts, and adds no motives, results, or promises that were not given.                                                       |
-| `add-issues` | Turn a discussion into tracker issues written as decision-locked specs (decisions with rejected alternatives, anchors, contracts, acceptance checklist). Needs a tracker the project uses, such as an MCP connector or a CLI.        |
-| `run-issues` | Fetch tracker issues, check each spec against current code, group them into PR batches, confirm the plan once, then implement every batch to its PR, gated on each issue's acceptance checklist. Needs a tracker and a git host CLI. |
+| Name | Type | What it does |
+| --- | --- | --- |
+| `tone` | Skill | Writes in Hibatillah's voice, English or Indonesian |
+| `watch` | Skill | Decide whether a movie, series or K-drama is worth watching. Checks IMDb, Rotten Tomatoes, Letterboxd and MyDramaList, then ranks titles with a WATCH IT / MAYBE / SKIP IT verdict and a comparison table. Never invents a score. |
+| `add-issues` | Skill | Turns a discussion into tracker issues written as decision-locked specs (manual only) |
+| `run-issues` | Skill | Implements tracker issues from spec check to PRs, gated on each issue's acceptance checklist (manual only) |
+| `theme` | Skill | Shows or switches the desktop theme (manual only) |
+| `docker-cleanup` | Skill | Frees Docker Desktop disk space on Windows (manual) |
+| `dithered-blue` | Theme | Dimmed blue gradient, the default |
+| `cobalt` | Theme | Brighter blue with a dark layer |
 
-## Available commands
+Themes draw in the Claude desktop app's Code tab only. Switch with `/hibatillah:theme <name>` or `off`.
 
-| Command                      | What it's for                                                                                                                       |
-| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `/hibatillah:theme`          | Show or switch the desktop theme: `/hibatillah:theme cobalt`, `off`, or no argument to list. Saves the choice for new sessions. |
-| `/hibatillah:docker-cleanup` | Windows only. Prune Docker build cache, then compact the Docker Desktop (WSL2) VHDX so freed disk space returns to Windows. |
+## Skills from other repositories
 
-## Available themes
+| Name | Source | License | What it does |
+| --- | --- | --- | --- |
+| `codegraph-ast-grep` | [stark-ai-de/agent-skills](https://github.com/stark-ai-de/agent-skills) | Apache-2.0 | Sets up, updates or diagnoses CodeGraph and ast-grep for coding agents |
+| `create-readme` | [github/awesome-copilot](https://github.com/github/awesome-copilot) | MIT | Creates a README.md for a project |
+| `documentation-writer` | [github/awesome-copilot](https://github.com/github/awesome-copilot) | MIT | Writes software documentation using the Diátaxis framework |
+| `security-audit` | [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill) | MIT | Security review and audit of codebases, APIs and services |
+| `terms-of-service` | [shawnpang/startup-founder-skills](https://github.com/shawnpang/startup-founder-skills) | MIT | Drafts, reviews or updates terms of service for a SaaS product |
+| `privacy-policy` | [phuryn/pm-skills](https://github.com/phuryn/pm-skills) | MIT | Drafts a privacy policy with compliance considerations |
+| `subagent-creator` | [tech-leads-club/agent-skills](https://github.com/tech-leads-club/agent-skills) | CC-BY-4.0 | Guides creating subagents with isolated context |
+| `documentation-and-adrs` | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | MIT | Records architecture decisions (ADRs) and documentation, and checks whether docs have drifted from the code |
 
-Themes draw in the Claude desktop app's Code tab only; the terminal draws none. One theme is active at a time.
-
-| Theme           | What it's for                                                                                                                  |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `dithered-blue` | A dimmed blue gradient behind the conversation, with thin-bordered bubbles for your messages and tool calls. The default.      |
-| `cobalt`        | The same treatment on a more saturated blue image, with an 80% dark layer so its pale corner never reads as white.             |
-
-Pick the theme for new sessions in the plugin's `theme` setting (a picker, with `off` to turn themes off). Switch the current session with a command, which also saves the choice to that setting:
-
-```bash
-/hibatillah:theme cobalt
-/hibatillah:theme off
-/hibatillah:theme
-```
-
-The last form lists the available themes and the current one. To add a theme, add an entry to `hooks/themes.ts` and its name to `userConfig.theme.options` in `plugin.json`.
+Each copied skill folder has its own `LICENSE` and `SOURCE.md`.
 
 ## Structure
 
 ```text
-.claude-plugin/
-├── plugin.json        plugin manifest
-└── marketplace.json   marketplace listing
-commands/
-├── docker-cleanup.md  /hibatillah:docker-cleanup
-└── theme.md           /hibatillah:theme, answered by hooks/theme.tsx
-hooks/
-├── hooks.json         hooks module list
-├── theme.tsx          theme setting, /hibatillah:theme command, backdrop drawing
-├── themes.ts          the themes: names, look, backdrop SVG
-└── theme.test.tsx     tests for the theme command
-scripts/
-└── docker-reclaim.ps1 VHDX compact helper, called by docker-cleanup
-skills/add-issues/
-└── SKILL.md           spec template, sizing gate, publish to the project's tracker
-skills/run-issues/
-├── SKILL.md           fetch, group, confirm, implement, tick acceptance, open PRs
-└── stacked-prs.md     GitHub stack registration, read only for stacked batches
-skills/tone/
-├── SKILL.md         scope, language choice, rules shared by both languages
-├── en.md            English rules
-├── id.md            Indonesian rules
-├── examples.md      English patterns, neutral templates, corrections log
-├── examples-id.md   Indonesian patterns, neutral templates, corrections log
-└── check-voice.py   mechanical checker for both languages
+.claude-plugin/   plugin manifest and marketplace listing
+hooks/            hooks module, themes
+scripts/          helper scripts used by skills
+skills/           one folder per skill
 ```
