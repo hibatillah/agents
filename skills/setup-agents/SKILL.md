@@ -1,7 +1,7 @@
 ---
 name: setup-agents
-description: Use when a codebase has settled patterns and needs its coding-agent layer set up or refreshed for Claude Code, Codex or Cursor - AGENTS.md, CLAUDE.md, path-scoped rules, subagents, shared docs, CodeGraph - or when the project has grown since that layer was written and it has gone stale.
-argument-hint: "[optional: agents to target - claude, codex, cursor]"
+description: Use when a codebase has settled patterns and needs its coding-agent layer set up or refreshed for Claude Code, Codex or Grok Build (formerly Cursor) - AGENTS.md, CLAUDE.md, path-scoped rules, subagents, shared docs, CodeGraph - or when the project has grown since that layer was written and it has gone stale.
+argument-hint: "[optional: agents to target - claude, codex, grok, grok-cli]"
 disable-model-invocation: true
 ---
 
@@ -36,16 +36,19 @@ Target = the agent running this skill, plus every agent the repo already has fil
 |---|---|
 | Claude Code | `.claude/`, `CLAUDE.md` |
 | Codex | `.codex/`, `AGENTS.override.md` |
-| Cursor | `.cursor/`, `.cursorrules` |
+| Grok Build desktop (Agents Window, formerly Cursor) | `.cursor/`, `.cursorrules` |
+| Grok Build terminal (`grok` CLI) | `.grok/` |
 
-An argument overrides detection. Only these three agents are supported. The step-5 output names who is targeted and who was left out: "Writing for Cursor only. Ask if you want the Claude and Codex variants too."
+Grok Build ships as two apps that read different paths, and both use `.cursor/`, so `.cursor/` alone means the desktop app. Add the terminal app only when `.grok/` exists or the argument names `grok-cli`.
+
+An argument overrides detection. Only these agents are supported. The step-5 output names who is targeted and who was left out: "Writing for Grok Build desktop only. Ask if you want the Claude, Codex or Grok terminal variants too."
 
 ## 2. Read what exists
 
-- Agent files: `AGENTS.md` (does it have a `<!-- SETUP-AGENTS:START -->` block? then this is a re-run, see § Re-runs), `CLAUDE.md`, `.claude/rules/`, `.claude/agents/`, `.cursor/rules/`, `.cursor/agents/`, `.codex/agents/`, nested `AGENTS.md`.
+- Agent files: `AGENTS.md` (does it have a `<!-- SETUP-AGENTS:START -->` block? then this is a re-run, see § Re-runs), `CLAUDE.md`, `.claude/rules/`, `.claude/agents/`, `.cursor/rules/`, `.cursor/agents/`, `.grok/rules/`, `.grok/agents/`, `.codex/agents/`, nested `AGENTS.md`.
 - Stack facts: manifests and lockfiles (root and nested), lint / format / typecheck / test config and the exact scripts that run them, sub-READMEs, `docs/`.
 - CodeGraph: `codegraph --version`, `.codegraph/`, a `codegraph` entry in each target agent's MCP config.
-- Installed skills, for subagents: `~/.claude/skills/`, `.claude/skills/`, plugin skills, `~/.agents/skills/`, `.agents/skills/`, `.cursor/skills/`.
+- Installed skills, for subagents: `~/.claude/skills/`, `.claude/skills/`, plugin skills, `~/.agents/skills/`, `.agents/skills/`, `.cursor/skills/`, `.grok/skills/`, `~/.grok/skills/`.
 
 **Only this repo is a source.** Don't open the user's other projects to copy their agent layout, and don't name them in anything you write or report. Conventions come from this repo's code. Formats come from `references/agent-formats.md` and the vendors' docs.
 
@@ -81,18 +84,20 @@ Each item that only describes how to write one file is a rule. "Run lint, types 
 
 Where each target's files go:
 
-| Piece | Claude Code | Codex | Cursor |
-|---|---|---|---|
-| Main instructions | `AGENTS.md` + `CLAUDE.md` = `@AGENTS.md` | `AGENTS.md` | `AGENTS.md` |
-| Path rule | `.claude/rules/<topic>.md`, `paths:` | nested `<dir>/AGENTS.md` | `.cursor/rules/<topic>.mdc`, `globs:` |
-| Subagent | `.claude/agents/<name>.md` | `.codex/agents/<name>.toml` | `.cursor/agents/<name>.md`, only when Claude isn't a target (Cursor also reads `.claude/agents/`) |
-| CodeGraph MCP | `.mcp.json` | `.codex/config.toml` | `.cursor/mcp.json` |
+| Piece | Claude Code | Codex | Grok Build desktop | Grok Build terminal |
+|---|---|---|---|---|
+| Main instructions | `AGENTS.md` + `CLAUDE.md` = `@AGENTS.md` | `AGENTS.md` | `AGENTS.md` | `AGENTS.md` |
+| Path rule | `.claude/rules/<topic>.md`, `paths:` | nested `<dir>/AGENTS.md` | `.cursor/rules/<topic>.mdc`, `globs:` | `.grok/rules/<topic>.md`; skip when Claude is a target (it also reads `.claude/rules/*.md`) |
+| Subagent | `.claude/agents/<name>.md` | `.codex/agents/<name>.toml` | `.cursor/agents/<name>.md`, only when Claude isn't a target (desktop also reads `.claude/agents/`) | `.grok/agents/<name>.md`, always (it reads no other agents folder) |
+| CodeGraph MCP | `.mcp.json` | `.codex/config.toml` | `.cursor/mcp.json` | same `.cursor/mcp.json` (read for compatibility) |
+
+The desktop app ignores `.md` in `.cursor/rules/`, and the terminal app ignores `.mdc`, so a project targeting both gets the rule in both forms with the same content.
 
 Field-level formats are in `references/agent-formats.md`. Re-check them against the vendor's docs before writing, and put "unverified" on any row whose format you couldn't confirm.
 
 **AGENTS.md holds the shared instructions, even when only Claude is targeted.** CLAUDE.md becomes `@AGENTS.md` plus any lines that apply to Claude alone. If CLAUDE.md already has shared content, moving it into AGENTS.md is a proposal row.
 
-**Cursor subagents with Claude added later.** If `.cursor/agents/` exists and Claude becomes a target, propose moving each file to `.claude/agents/` so only one copy exists. Cursor's copy wins on a name clash, so two copies drift apart. Cursor's docs don't confirm that it reads Claude's `model` alias and `effort` field, so the row says so and the user can keep the Cursor copy.
+**Grok Build desktop subagents with Claude added later.** If `.cursor/agents/` exists and Claude becomes a target, propose moving each file to `.claude/agents/` so only one copy exists. The `.cursor/` copy wins on a name clash, so two copies drift apart. Grok Build's docs don't confirm that it reads Claude's `model` alias and `effort` field, so the row says so and the user can keep the `.cursor/` copy. `.grok/agents/` copies for the terminal app stay, since that app reads nothing else; keep their content in step with the other copy.
 
 ## 5. Show the proposal and stop
 

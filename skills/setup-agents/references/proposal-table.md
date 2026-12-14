@@ -17,7 +17,7 @@ The output is five parts, in this order.
 | Subagent | `add-resource` | Claude | 4 resources repeat migration + route + mount + test (`src/api/users.ts`, `src/api/orders.ts`, …) | sonnet · high | none installed, search? | create |
 | Rule | `.claude/rules/graphql.md` | Claude | `src/graphql/**` matches no files | — | — | remove |
 
-**2. Targets:** "Writing for Claude. Left out: Codex, Cursor. Ask if you want them."
+**2. Targets:** "Writing for Claude. Left out: Codex, Grok Build. Ask if you want them."
 
 **3. Unverified:** one line per format, field or model level that couldn't be confirmed. Write "none" if there aren't any.
 

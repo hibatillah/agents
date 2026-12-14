@@ -79,13 +79,15 @@ command = "codegraph"
 args = ["serve", "--mcp"]
 ```
 
-## Cursor
+## Grok Build (formerly Cursor)
 
-Docs: https://cursor.com/docs. On 2026-12-14 this redirected to docs.grok.com/build/agents-window/, titled "Grok Build", still using `.cursor/` paths. Check where it points now.
+Docs: https://docs.grok.com/build (cursor.com/docs redirects here as of 2026-12-14). Grok Build ships as two apps that read different paths: the desktop **Agents Window** and the terminal app **`grok`** (`cursor-agent` is its legacy name). Re-check https://docs.grok.com/build/agents-window/rules, /subagents, /skills and /mcp before writing.
 
-**Instructions**: Cursor reads `AGENTS.md` at the root and in subfolders. The more deeply nested file wins.
+**Instructions**: both apps read `AGENTS.md` at the root and in subfolders. Nested files are combined, and the more specific one wins. CLAUDE.md is not mentioned.
 
-**Rule**: `.cursor/rules/<topic>.mdc`. Cursor ignores plain `.md` files there.
+### Desktop (Agents Window)
+
+**Rule**: `.cursor/rules/<topic>.mdc`. Plain `.md` files there are ignored.
 
 ```markdown
 ---
@@ -96,7 +98,7 @@ alwaysApply: false
 - File name `YYYYMMDD_create_<table>.sql`, sections `-- up` then `-- down`.
 ```
 
-**Subagent**: Cursor reads `.cursor/agents/` and `.claude/agents/`. When both have the same name, the `.cursor/` file wins. Write `.cursor/agents/<name>.md` only when Claude isn't a target.
+**Subagent**: reads `.cursor/agents/`, `.claude/agents/` and `.grok/agents/`. It reads `.grok/agents/` only when the setting "Include Third-Party Plugins, Skills, and Other Configs" is on. On a name clash, `.cursor/` wins. Write `.cursor/agents/<name>.md` only when Claude isn't a target.
 
 ```markdown
 ---
@@ -108,10 +110,20 @@ readonly: false
 <prompt>
 ```
 
-There's no separate effort field: effort goes in brackets after the model ID. `skills` and `tools` aren't documented, so the Skills cell says "not supported".
+There's no separate effort field: effort goes in brackets after the model ID. Other fields: `readonly`, `is_background`. `skills` and `tools` aren't documented, so the Skills cell says "not supported".
 
-**MCP**: `.cursor/mcp.json`. Cursor may start servers outside the project, so pass `--path`.
+**MCP**: `.cursor/mcp.json`. The app may start servers outside the project, so pass `--path`.
 
 ```json
 { "mcpServers": { "codegraph": { "command": "codegraph", "args": ["serve", "--mcp", "--path", "${workspaceFolder}"] } } }
 ```
+
+### Terminal (`grok`)
+
+**Rule**: `.grok/rules/<topic>.md`. It also reads `.md` files in `.cursor/rules/` and `.claude/rules/`, but not `.mdc`. When Claude is a target, the `.claude/rules/` file already covers it, so don't write a `.grok/rules/` copy. The `.md` frontmatter isn't documented on the pages checked: write `globs:` as the desktop app does, and mark the row "unverified".
+
+**Subagent**: `.grok/agents/<name>.md` (user: `~/.grok/agents/`). It reads no other agents folder, so the terminal app always needs its own copy. Use the desktop format above and mark the row "unverified" until the terminal docs confirm the fields.
+
+**Skills**: `.grok/skills/`, `~/.grok/skills/`, `~/.agents/skills/`.
+
+**MCP**: it reads the project's `.cursor/mcp.json` for compatibility, so the desktop entry covers both apps. It has its own `[mcp_servers]` in `config.toml` and `grok mcp add` as alternatives.

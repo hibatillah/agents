@@ -40,7 +40,7 @@ Write the MCP entry from `agent-formats.md` into each target's project config. A
 
 ## Verify
 
-Run `claude mcp list` / `codex mcp list`, or open Cursor's MCP settings. If a CLI isn't available, report the entry as written but not verified.
+Run `claude mcp list` / `codex mcp list`, or open Grok Build's MCP settings. If a CLI isn't available, report the entry as written but not verified.
 
 ## Usage note for the AGENTS.md block
 
