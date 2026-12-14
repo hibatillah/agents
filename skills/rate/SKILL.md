@@ -37,7 +37,7 @@ Also record:
 - In personal mode only: the title's genres and setting tags (era, place, world) from MyDramaList or IMDb, as listed on the page.
 - If IMDb shows the rating histogram, the share of 1-star votes.
 
-**New (out less than about two weeks) or still airing:** add an **Early buzz** paragraph of 2-3 sentences from Reddit, early reviews and MyDramaList comments, and say how many episodes are out. If there are no reactions yet, say so.
+**New (out less than about two weeks) or still airing:** add an **Early buzz** bullet from Reddit, early reviews and MyDramaList comments, and say how many episodes are out. If there are no reactions yet, say so.
 
 ## 3. Quality score (both modes)
 
@@ -74,18 +74,46 @@ Always show the quality score beside the personal score, so a well-made title ou
 
 ## 5. Answer in this shape
 
-Research quietly; send the answer once. Follow the user's own heading and format preferences where they set them. For each title, in rank order:
+Research quietly; send the answer once, with no narration before it ("I'll look up...", "Arithmetic checks out...") and no remarks about the user's wording. Follow the user's own heading and format preferences where they set them. Keep it compact: no full sentences where a label does the job.
 
-```markdown
-## 1. Title (Year) · Drama · WATCH IT
-Score 8.98 (high confidence) · For you 9.53 (personal mode only)
-IMDb 8.4/10 (52k) · Letterboxd N/A · MDL 9.0/10 (99k) · RT N/A
-- Strength from the reviews
-- Caveat from the reviews
-- Warning, if any
-```
+Chat renders Markdown, not HTML, so a "chip" is an inline code span: `` `WATCH IT` ``. A source chip is a link around a code span: ``[`MDL`](url)``. Do not use image badges; they need an outside image host and may not render.
 
-Then one table: `# | Title | Year | Type | IMDb | Letterboxd | MDL | RT | Score | Confidence | Verdict`, plus `For you` in personal mode. Then one closing sentence: a viewing order if several are worth it, or the plain verdict. End with `Sources:`, the pages read that gave a rating or an opinion.
+The answer has these parts, in this order:
+
+1. **Ranking**, first, so the result shows without scrolling. One line per title, best first:
+
+   ```markdown
+   1. **Title A** `WATCH IT` `8.92` `For you 9.41`
+   2. **Title B** `MAYBE` `7.40` `For you 7.10`
+   ```
+   `For you` appears in personal mode only.
+2. **Source status**, one line, only for sources that gave nothing, with the reason in one or two words: `IMDb blocked · Letterboxd 404 · RT no score`. Skip the line when every source gave a value. Do not explain what a missing source means for the warnings.
+3. **One block per title**, in rank order:
+
+   ```markdown
+   ### 1. Title A (2026) · Drama
+   `WATCH IT` `Score 8.92` `For you 9.41` `High confidence`
+   `IMDb 8.4 (52k)` `MDL 9.0 (99k)`
+   - Praise: 3-6 words each, comma-separated
+   - Caveat: one short line
+   - ⚠ Warning: one short line, if any
+   ```
+   Rating chips list only sources with a value; write vote counts as 13k, 1.2M. Each bullet fits on one line. Put early buzz (step 2) in the same bullets, labelled `Early buzz:`.
+4. **Table**: `# | Title | Year | Type | <sources> | Score | Confidence | Verdict`, plus `For you` in personal mode. Leave out any source column that is `N/A` for every title.
+5. **Taste fit** (personal mode only), one line per title, shares as plain numbers:
+
+   ```markdown
+   - Title A: Romance 50 · Youth 25 · Drama 25 · campus +0.5 → fit +0.50
+   ```
+6. **Verdict line**: one sentence with the viewing order, naming any tie and how it was broken.
+7. **Sources** as chips, grouped per title on one line each, labelled by site and page kind:
+
+   ```markdown
+   **Sources**
+   - Title A: [`MDL`](url) [`Reviews`](url) [`News`](url)
+   - Title B: [`MDL`](url) [`RT`](url)
+   ```
+   List only pages that gave a rating or an opinion.
 
 ## Common mistakes
 
@@ -97,6 +125,8 @@ Then one table: `# | Title | Year | Type | IMDb | Letterboxd | MDL | RT | Score 
 | Applying taste without `personal` | Default mode is objective |
 | Replacing the quality score with the personal score | Show both |
 | Episode count or rating from memory | Read it on a page, or write `N/A` |
+| Ranking only at the bottom in the table | Ranking list first, table after the title blocks |
+| Sentences explaining missing sources, sources as a long list | One status line; sources as link chips |
 
 ## Why these formulas
 
