@@ -34,6 +34,7 @@ npx skills add hibatillah/agents
 | --- | --- | --- |
 | `tone` | Skill | Writes in Hibatillah's voice, English or Indonesian |
 | `rate` | Skill | Scores and ranks movies, series or dramas you name from IMDb, Letterboxd, MyDramaList and Rotten Tomatoes ratings with one fixed formula, giving a WATCH IT / MAYBE / SKIP IT verdict. Add `personal` to also score them against your taste. Never invents a score. |
+| `setup-agents` | Skill | Reads a settled codebase and sets up its agent layer for Claude Code, Codex and Cursor: AGENTS.md, path-scoped rules, shared docs, subagents and CodeGraph, all from the repo's own patterns. Re-run as the project grows (manual only) |
 | `add-issues` | Skill | Turns a discussion into tracker issues written as decision-locked specs (manual only) |
 | `run-issues` | Skill | Implements tracker issues from spec check to PRs, gated on each issue's acceptance checklist (manual only) |
 | `theme` | Skill | Shows or switches the desktop theme (manual only) |
