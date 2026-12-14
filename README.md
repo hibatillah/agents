@@ -15,9 +15,9 @@ Installs everything in this repo as one plugin, including future subagents and h
 
 ### Claude desktop app (Code tab)
 
-1. Add the marketplace once from a terminal with `claude plugin marketplace add hibatillah/agents`. It is saved to user settings, which the desktop app reads too.
-2. In a local session in the Code tab, click **+** next to the prompt box and choose **Add plugins** (or **Plugins**, then **Browse plugins**).
-3. Select **hibatillah** and pick a scope: user, project or local.
+1. Open the **Plugins** page.
+2. Click **Add marketplace** and choose **From repository**.
+3. Paste the repository URL, `https://github.com/hibatillah/agents`, then click **Add**.
 
 ### Generic skills only
 
@@ -33,7 +33,7 @@ npx skills add hibatillah/agents
 | Name | Type | What it does |
 | --- | --- | --- |
 | `tone` | Skill | Writes in Hibatillah's voice, English or Indonesian |
-| `watch` | Skill | Decide whether a movie, series or K-drama is worth watching. Checks IMDb, Rotten Tomatoes, Letterboxd and MyDramaList, then ranks titles with a WATCH IT / MAYBE / SKIP IT verdict and a comparison table. Never invents a score. |
+| `rate` | Skill | Scores and ranks movies, series or dramas you name from IMDb, Letterboxd, MyDramaList and Rotten Tomatoes ratings with one fixed formula, giving a WATCH IT / MAYBE / SKIP IT verdict. Add `personal` to also score them against your taste. Never invents a score. |
 | `add-issues` | Skill | Turns a discussion into tracker issues written as decision-locked specs (manual only) |
 | `run-issues` | Skill | Implements tracker issues from spec check to PRs, gated on each issue's acceptance checklist (manual only) |
 | `theme` | Skill | Shows or switches the desktop theme (manual only) |
@@ -57,12 +57,3 @@ Themes draw in the Claude desktop app's Code tab only. Switch with `/hibatillah:
 | `documentation-and-adrs` | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | MIT | Records architecture decisions (ADRs) and documentation, and checks whether docs have drifted from the code |
 
 Each copied skill folder has its own `LICENSE` and `SOURCE.md`.
-
-## Structure
-
-```text
-.claude-plugin/   plugin manifest and marketplace listing
-hooks/            hooks module, themes
-scripts/          helper scripts used by skills
-skills/           one folder per skill
-```
