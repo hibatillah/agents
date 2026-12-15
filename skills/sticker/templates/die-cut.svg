@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="-300 -300 600 600">
+<defs>
+  <!-- cut: grow the silhouette 18px, round the corners back, fill with the border colour -->
+  <filter id="cut" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">
+    <feMorphology in="SourceAlpha" operator="dilate" radius="18" result="grow"/>
+    <feGaussianBlur in="grow" stdDeviation="6" result="soft"/>
+    <feComponentTransfer in="soft" result="edge"><feFuncA type="linear" slope="24" intercept="-11"/></feComponentTransfer>
+    <feFlood flood-color="__BORDER__" flood-opacity="__BORDER_OPACITY__"/>
+    <feComposite in2="edge" operator="in" result="border"/>
+    <feMerge><feMergeNode in="border"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <!-- SLOT:FINISH_DEFS -->
+  <mask id="shape" maskUnits="userSpaceOnUse" x="-320" y="-320" width="640" height="640">
+    <g fill="#fff" stroke="#fff"><!-- SLOT:SILHOUETTE --></g>
+  </mask>
+</defs>
+<g transform="rotate(__ROTATE__) scale(0.86)">
+  <g id="sticker" filter="url(#cut)">
+    <g mask="url(#shape)">
+      <!-- SLOT:SURFACE -->
+      <!-- SLOT:ART -->
+      <!-- SLOT:FINISH_TOP -->
+    </g>
+  </g>
+</g>
+</svg>

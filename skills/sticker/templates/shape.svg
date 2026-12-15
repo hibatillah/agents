@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="-300 -300 600 600">
+<defs>
+  <!-- SLOT:FINISH_DEFS -->
+  <!-- the preset shape, cut exactly on its edge -->
+  <mask id="shape" maskUnits="userSpaceOnUse" x="-320" y="-320" width="640" height="640">
+    <g fill="#fff" stroke="none"><!-- SLOT:SILHOUETTE --></g>
+  </mask>
+  <!-- the same shape inset by the margin: a centred stroke of twice the margin, in black -->
+  <mask id="inner" maskUnits="userSpaceOnUse" x="-320" y="-320" width="640" height="640">
+    <g fill="#fff" stroke="#000" stroke-width="__MARGIN_X2__"><!-- SLOT:SILHOUETTE --></g>
+  </mask>
+</defs>
+<g transform="rotate(__ROTATE__) scale(0.86)">
+  <g id="sticker">
+    <rect x="-320" y="-320" width="640" height="640" fill="__BORDER__" fill-opacity="__BORDER_OPACITY__" mask="url(#shape)"/>
+    <g mask="url(#inner)">
+      <!-- SLOT:SURFACE -->
+      <!-- SLOT:ART -->
+      <!-- SLOT:FINISH_TOP -->
+    </g>
+  </g>
+</g>
+</svg>

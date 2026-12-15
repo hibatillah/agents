@@ -39,6 +39,7 @@ npx skills add hibatillah/agents
 | `run-issues` | Skill | Implements tracker issues from spec check to PRs, gated on each issue's acceptance checklist (manual only) |
 | `theme` | Skill | Shows or switches the desktop theme (manual only) |
 | `docker-cleanup` | Skill | Frees Docker Desktop disk space on Windows (manual) |
+| `sticker` | Skill | Designs sticker mockups from a description in six finishes (glossy, holographic, matte, clear, gold foil, glitter) and four cuts (die-cut, kiss-cut, standard shape, sheet), as transparent PNG mockups plus clean versions |
 | `dithered-blue` | Theme | Dimmed blue gradient, the default |
 | `cobalt` | Theme | Brighter blue with a dark layer |
 
