@@ -1,9 +1,0 @@
-{
-  "name": "create-readme",
-  "description": "Creates a README.md for a project (from github/awesome-copilot, MIT)",
-  "author": {
-    "name": "GitHub"
-  },
-  "homepage": "https://github.com/github/awesome-copilot",
-  "license": "MIT"
-}

@@ -47,11 +47,7 @@ Themes draw in the Claude desktop app's Code tab only. Switch with `/hibatillah:
 
 ## Skills from other repositories
 
-The marketplace also lists these skills. Each is an unmodified copy kept apart from my own skills in `external_plugins/<name>/`, and installs as its own plugin:
-
-```bash
-/plugin install create-readme@hibatillah-agents
-```
+The `hibatillah` plugin also includes these skills (`/hibatillah:create-readme`). Each is an unmodified copy, kept apart from my own skills in `external_skills/<name>/`.
 
 | Name | Source | License | What it does |
 | --- | --- | --- | --- |

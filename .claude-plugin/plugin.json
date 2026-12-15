@@ -1,14 +1,23 @@
 {
   "name": "hibatillah",
   "description": "Personal agent skills and tooling",
-  "author": { "name": "hibatillah" },
+  "author": {
+    "name": "hibatillah"
+  },
+  "skills": [
+    "./external_skills/"
+  ],
   "userConfig": {
     "theme": {
       "type": "string",
       "title": "Theme",
       "description": "Desktop app theme for new sessions. Switch in a session with /hibatillah:theme <name>.",
       "default": "dithered-blue",
-      "options": ["dithered-blue", "cobalt", "off"]
+      "options": [
+        "dithered-blue",
+        "cobalt",
+        "off"
+      ]
     }
   }
 }
