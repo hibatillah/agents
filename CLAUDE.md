@@ -6,7 +6,10 @@ Guidance for agents working in this repo (`hibatillah/agents`). It holds his age
 
 - Put each component type in its plugin-standard directory at the repo root: `skills/`, `commands/`, `agents/`, `hooks/`.
 - Put helper files a command or hook runs in `scripts/`, and reference them as `${CLAUDE_PLUGIN_ROOT}/scripts/<file>`. An installed plugin runs from a cache copy, so repo-relative or `~/.claude` paths break.
-- Keep the README "What's inside" table and "Structure" tree in sync with what exists, in the same change that adds or removes a component.
+- Keep the README "What's inside" table in sync with what exists, in the same change that adds or removes a component.
+- Never copy another author's skill into `skills/`. List it in `.claude-plugin/marketplace.json` as its own plugin entry with a `git-subdir` source pointing at the skill's folder upstream, a pinned 40-character `sha`, and `"skills": ["./"]`. Name the source repo and license in the entry's `description`, and add a row to the README "Skills from other repositories" table in the same change.
+- To update a third-party skill, change its `sha` to the new upstream commit after reading what changed.
+- After changing `marketplace.json`, run `claude plugin validate .` and install each changed entry under a throwaway `CLAUDE_CONFIG_DIR`. Then confirm `claude plugin details <name>@hibatillah-agents` lists exactly the expected skill.
 - Keep the plugin name `hibatillah` identical in `plugin.json`, the `marketplace.json` plugin entry, and the README install command. The marketplace name is `hibatillah-agents`.
 - Name components without the `hibatillah` prefix; the plugin namespace supplies it (`/hibatillah:tone`).
 

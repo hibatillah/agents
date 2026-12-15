@@ -47,6 +47,12 @@ Themes draw in the Claude desktop app's Code tab only. Switch with `/hibatillah:
 
 ## Skills from other repositories
 
+The marketplace also lists these skills. Each one is fetched from its upstream repo at a pinned commit, so this repo holds no copy of them. Each installs as its own plugin, and only the listed skill folder is downloaded:
+
+```bash
+/plugin install create-readme@hibatillah-agents
+```
+
 | Name | Source | License | What it does |
 | --- | --- | --- | --- |
 | `codegraph-ast-grep` | [stark-ai-de/agent-skills](https://github.com/stark-ai-de/agent-skills) | Apache-2.0 | Sets up, updates or diagnoses CodeGraph and ast-grep for coding agents |
@@ -58,4 +64,4 @@ Themes draw in the Claude desktop app's Code tab only. Switch with `/hibatillah:
 | `subagent-creator` | [tech-leads-club/agent-skills](https://github.com/tech-leads-club/agent-skills) | CC-BY-4.0 | Guides creating subagents with isolated context |
 | `documentation-and-adrs` | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | MIT | Records architecture decisions (ADRs) and documentation, and checks whether docs have drifted from the code |
 
-Each copied skill folder has its own `LICENSE` and `SOURCE.md`.
+The commit each one is pinned to is in `.claude-plugin/marketplace.json`. `npx skills add hibatillah/agents` does not include them; install them from their source repos instead.
