@@ -1,0 +1,9 @@
+{
+  "name": "documentation-and-adrs",
+  "description": "Records architecture decisions (ADRs) and documentation, and checks whether docs have drifted from the code (from addyosmani/agent-skills, MIT)",
+  "author": {
+    "name": "addyosmani"
+  },
+  "homepage": "https://github.com/addyosmani/agent-skills",
+  "license": "MIT"
+}

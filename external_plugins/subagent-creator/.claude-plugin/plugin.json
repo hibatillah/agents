@@ -1,0 +1,9 @@
+{
+  "name": "subagent-creator",
+  "description": "Guides creating subagents with isolated context (from tech-leads-club/agent-skills, CC-BY-4.0)",
+  "author": {
+    "name": "Tech Leads Club"
+  },
+  "homepage": "https://github.com/tech-leads-club/agent-skills",
+  "license": "CC-BY-4.0"
+}

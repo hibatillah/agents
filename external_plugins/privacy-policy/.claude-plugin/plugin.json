@@ -1,0 +1,9 @@
+{
+  "name": "privacy-policy",
+  "description": "Drafts a privacy policy with compliance considerations (from phuryn/pm-skills, MIT)",
+  "author": {
+    "name": "phuryn"
+  },
+  "homepage": "https://github.com/phuryn/pm-skills",
+  "license": "MIT"
+}

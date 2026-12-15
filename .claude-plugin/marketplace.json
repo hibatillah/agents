@@ -1,6 +1,8 @@
 {
   "name": "hibatillah-agents",
-  "owner": { "name": "hibatillah" },
+  "owner": {
+    "name": "hibatillah"
+  },
   "plugins": [
     {
       "name": "hibatillah",
@@ -9,118 +11,42 @@
     },
     {
       "name": "codegraph-ast-grep",
-      "source": {
-        "source": "git-subdir",
-        "url": "https://github.com/stark-ai-de/agent-skills.git",
-        "path": "plugins/stark-ai-developer/skills/codegraph-ast-grep",
-        "sha": "c7745f9a4d88e059853f7f419b39632e9169e6d5"
-      },
-      "skills": ["./"],
+      "source": "./external_plugins/codegraph-ast-grep",
       "description": "Sets up, updates or diagnoses CodeGraph and ast-grep for coding agents (from stark-ai-de/agent-skills, Apache-2.0)"
     },
     {
       "name": "create-readme",
-      "source": {
-        "source": "git-subdir",
-        "url": "https://github.com/github/awesome-copilot.git",
-        "path": "skills/create-readme",
-        "sha": "661f6a79af554bc8dde726805b757a35b3a6224a"
-      },
-      "skills": ["./"],
+      "source": "./external_plugins/create-readme",
       "description": "Creates a README.md for a project (from github/awesome-copilot, MIT)"
     },
     {
-      "name": "create-readme-strict",
-      "source": {
-        "source": "git-subdir",
-        "url": "https://github.com/github/awesome-copilot.git",
-        "path": "skills/create-readme",
-        "sha": "661f6a79af554bc8dde726805b757a35b3a6224a"
-      },
-      "strict": false,
-      "skills": ["./"],
-      "description": "Test: create-readme with strict false (from github/awesome-copilot, MIT)"
-    },
-    {
-      "name": "create-readme-bundle",
-      "description": "Test: create-readme in the official skill-bundle shape (from github/awesome-copilot, MIT)",
-      "author": { "name": "GitHub" },
-      "category": "development",
-      "source": {
-        "source": "git-subdir",
-        "url": "https://github.com/github/awesome-copilot.git",
-        "path": "skills",
-        "ref": "main",
-        "sha": "661f6a79af554bc8dde726805b757a35b3a6224a"
-      },
-      "strict": false,
-      "skills": ["./create-readme"],
-      "homepage": "https://github.com/github/awesome-copilot"
-    },
-    {
       "name": "documentation-writer",
-      "source": {
-        "source": "git-subdir",
-        "url": "https://github.com/github/awesome-copilot.git",
-        "path": "skills/documentation-writer",
-        "sha": "661f6a79af554bc8dde726805b757a35b3a6224a"
-      },
-      "skills": ["./"],
+      "source": "./external_plugins/documentation-writer",
       "description": "Writes software documentation using the Diátaxis framework (from github/awesome-copilot, MIT)"
     },
     {
       "name": "security-audit",
-      "source": {
-        "source": "git-subdir",
-        "url": "https://github.com/cloudflare/security-audit-skill.git",
-        "path": "skills/security-audit",
-        "sha": "b76cf16b6b6b9d386f37ca15dbc8b4d292c9a7f6"
-      },
-      "skills": ["./"],
+      "source": "./external_plugins/security-audit",
       "description": "Security review and audit of codebases, APIs and services (from cloudflare/security-audit-skill, MIT)"
     },
     {
       "name": "terms-of-service",
-      "source": {
-        "source": "git-subdir",
-        "url": "https://github.com/shawnpang/startup-founder-skills.git",
-        "path": "skills/terms-of-service",
-        "sha": "4ad31b43eef3ae3755cc57ec7e435dab4699ab44"
-      },
-      "skills": ["./"],
+      "source": "./external_plugins/terms-of-service",
       "description": "Drafts, reviews or updates terms of service for a SaaS product (from shawnpang/startup-founder-skills, MIT)"
     },
     {
       "name": "privacy-policy",
-      "source": {
-        "source": "git-subdir",
-        "url": "https://github.com/phuryn/pm-skills.git",
-        "path": "pm-toolkit/skills/privacy-policy",
-        "sha": "9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef"
-      },
-      "skills": ["./"],
+      "source": "./external_plugins/privacy-policy",
       "description": "Drafts a privacy policy with compliance considerations (from phuryn/pm-skills, MIT)"
     },
     {
       "name": "subagent-creator",
-      "source": {
-        "source": "git-subdir",
-        "url": "https://github.com/tech-leads-club/agent-skills.git",
-        "path": "packages/skills-catalog/skills/(creation)/subagent-creator",
-        "sha": "790fa0e270b08398d381de1d759c1883d7daf810"
-      },
-      "skills": ["./"],
-      "description": "Guides creating subagents with isolated context (from tech-leads-club/agent-skills, CC-BY-4.0, created by Tech Leads Club)"
+      "source": "./external_plugins/subagent-creator",
+      "description": "Guides creating subagents with isolated context (from tech-leads-club/agent-skills, CC-BY-4.0)"
     },
     {
       "name": "documentation-and-adrs",
-      "source": {
-        "source": "git-subdir",
-        "url": "https://github.com/addyosmani/agent-skills.git",
-        "path": "skills/documentation-and-adrs",
-        "sha": "57d90c8b288b6d87787e6451f24af6e095ef4488"
-      },
-      "skills": ["./"],
+      "source": "./external_plugins/documentation-and-adrs",
       "description": "Records architecture decisions (ADRs) and documentation, and checks whether docs have drifted from the code (from addyosmani/agent-skills, MIT)"
     }
   ]

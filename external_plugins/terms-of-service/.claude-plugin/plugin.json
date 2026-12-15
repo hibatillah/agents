@@ -1,0 +1,9 @@
+{
+  "name": "terms-of-service",
+  "description": "Drafts, reviews or updates terms of service for a SaaS product (from shawnpang/startup-founder-skills, MIT)",
+  "author": {
+    "name": "shawnpang"
+  },
+  "homepage": "https://github.com/shawnpang/startup-founder-skills",
+  "license": "MIT"
+}

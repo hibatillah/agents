@@ -1,0 +1,9 @@
+{
+  "name": "codegraph-ast-grep",
+  "description": "Sets up, updates or diagnoses CodeGraph and ast-grep for coding agents (from stark-ai-de/agent-skills, Apache-2.0)",
+  "author": {
+    "name": "stark-ai-de"
+  },
+  "homepage": "https://github.com/stark-ai-de/agent-skills",
+  "license": "Apache-2.0"
+}
