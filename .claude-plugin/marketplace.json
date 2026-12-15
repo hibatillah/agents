@@ -30,6 +30,34 @@
       "description": "Creates a README.md for a project (from github/awesome-copilot, MIT)"
     },
     {
+      "name": "create-readme-strict",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/github/awesome-copilot.git",
+        "path": "skills/create-readme",
+        "sha": "661f6a79af554bc8dde726805b757a35b3a6224a"
+      },
+      "strict": false,
+      "skills": ["./"],
+      "description": "Test: create-readme with strict false (from github/awesome-copilot, MIT)"
+    },
+    {
+      "name": "create-readme-bundle",
+      "description": "Test: create-readme in the official skill-bundle shape (from github/awesome-copilot, MIT)",
+      "author": { "name": "GitHub" },
+      "category": "development",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/github/awesome-copilot.git",
+        "path": "skills",
+        "ref": "main",
+        "sha": "661f6a79af554bc8dde726805b757a35b3a6224a"
+      },
+      "strict": false,
+      "skills": ["./create-readme"],
+      "homepage": "https://github.com/github/awesome-copilot"
+    },
+    {
       "name": "documentation-writer",
       "source": {
         "source": "git-subdir",
