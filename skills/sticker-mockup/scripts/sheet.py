@@ -42,11 +42,6 @@ def pack(items, width, gap):
     return rows
 
 
-def fit(im, target):
-    s = target / max(im.size)
-    return im.resize((max(1, int(im.size[0] * s)), max(1, int(im.size[1] * s))), Image.LANCZOS)
-
-
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("out_dir")
@@ -58,20 +53,15 @@ def main():
     margin, gap = int(pw * 0.07), int(pw * 0.04)
     inner_w, inner_h = pw - 2 * margin, ph - 2 * margin
     raw = [crop(Image.open(p).convert("RGBA")) for p in args.stickers]
-    # try each column count, shrink until every row fits, keep the largest stickers
-    best = None
-    for cols in range(1, len(raw) + 1):
-        target = (inner_w - gap * (cols - 1)) / cols
-        while True:
-            items = [fit(im, target) for im in raw]
-            rows = pack(items, inner_w, gap)
-            total_h = sum(max(i.size[1] for i in r) for r in rows) + gap * (len(rows) - 1)
-            if total_h <= inner_h or target < 60:
-                break
-            target *= 0.95
-        if best is None or target > best[0]:
-            best = (target, rows, total_h)
-    _, rows, total_h = best
+    # one shared scale keeps the sizes drawn in the SVGs, so a hero sticker stays bigger than a filler
+    scale = inner_w / max(im.size[0] for im in raw)
+    while True:
+        items = [im.resize((max(1, int(im.size[0] * scale)), max(1, int(im.size[1] * scale))), Image.LANCZOS) for im in raw]
+        rows = pack(items, inner_w, gap)
+        total_h = sum(max(i.size[1] for i in r) for r in rows) + gap * (len(rows) - 1)
+        if total_h <= inner_h or scale < 0.05:
+            break
+        scale *= 0.95
     page = Image.new("RGBA", (pw, ph), (0, 0, 0, 0))
     ImageDraw.Draw(page).rounded_rectangle((0, 0, pw - 1, ph - 1), radius=int(pw * 0.03), fill=BACKING)
     y = margin + (inner_h - total_h) // 2

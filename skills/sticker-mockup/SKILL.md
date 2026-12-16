@@ -1,10 +1,16 @@
 ---
-name: sticker
+name: sticker-mockup
 description: Designs a sticker from a short description and renders it as transparent PNG mockups. Use when the user asks for a sticker or sticker mockup, in any finish (glossy, holographic, matte, clear, gold foil, glitter) or cut (die-cut, kiss-cut, round or square shape, sheet).
 argument-hint: "[what the sticker shows] [glossy|holographic|matte|clear|gold-foil|glitter] [die-cut|kiss-cut|shape|sheet] [shadow|no-shadow] [peel[:br|bl|tr|tl|r|l|t|b][:size]|no-peel]"
+license: MIT
+compatibility: Needs Node with Playwright, Chrome or Edge (or Playwright's Chromium), Python 3 with Pillow and numpy, and network access for Google Fonts.
+metadata:
+  author: hibatillah
+  repository: https://github.com/hibatillah/agents
+  version: "1.0.0"
 ---
 
-# Sticker
+# Sticker mockup
 
 Turns a short description into sticker mockups: an SVG built from simple shapes, line art and lettering, rendered to transparent PNGs. Every sticker ships twice: a **mockup** (soft shadow, peeled corner if asked) and a **clean** version (no shadow, no peel).
 
@@ -33,7 +39,7 @@ This skill draws with code. It suits icons, badges, lettering, simple objects an
 | `cuts/<cut>.md` | always, for the chosen cut only |
 | `templates/<cut>.svg` | the skeleton to fill (sheet uses `kiss-cut.svg`) |
 | `references/finishes/<finish>/`, `references/cuts/<cut>/` | look at any images there before drawing, and match them |
-| `scripts/` | render and post-process; do not rewrite them per sticker |
+| `scripts/` | render, post-process and preview; do not rewrite them per sticker |
 
 ## Types
 
@@ -71,7 +77,7 @@ Never invent facts to put on a sticker (dates, places, names, numbers the user d
 
 ## 2. Draw
 
-Copy `templates/<cut>.svg` and fill its slots. The canvas is 600×600 with the origin in the centre (`viewBox="-300 -300 600 600"`).
+Work in a folder of your own, never inside this skill's folder (an installed skill may be a read-only copy). Below, `SKILL_DIR` is the folder this file is in and `work/` is your folder. Copy `templates/<cut>.svg` to `work/svg/<name>.svg` and fill its slots. The canvas is 600×600 with the origin in the centre (`viewBox="-300 -300 600 600"`).
 
 | Slot | Contents |
 |---|---|
@@ -94,7 +100,7 @@ Art rules for every finish:
 
 ## 3. Render
 
-Needs Node with Playwright, a Chromium-based browser, and Python 3 with Pillow and numpy. `render.js` uses Playwright's own Chromium if it is installed, and otherwise an installed Chrome or Edge, so `npx playwright install chromium` is only needed when neither browser is on the machine. Fonts come from Google Fonts, so rendering needs network access. Paths are relative to this skill's folder.
+Needs Node with Playwright, a Chromium-based browser, and Python 3 with Pillow and numpy. `render.js` uses Playwright's own Chromium if it is installed, and otherwise an installed Chrome or Edge, so `npx playwright install chromium` is only needed when neither browser is on the machine. Fonts come from Google Fonts, so rendering needs network access.
 
 ### Check before rendering, and ask before installing
 
@@ -103,10 +109,10 @@ Before the first render, check what is there. Run each check and install nothing
 | Needed | Check |
 |---|---|
 | Node | `node --version` |
-| Playwright package | `node -e "require('playwright')"` |
+| Playwright package | `render.js` finds it next to itself, in the folder you run it from, or on `NODE_PATH`; it reports "Playwright not found" otherwise. To install it, run `npm install playwright` (or `bun add playwright`) in `work/`, after a yes |
 | Chrome, Edge or Playwright's Chromium | `render.js` reports "No browser found" if none works |
 | Python 3 | `python3 --version` (on Windows also `python --version` or `py --version`) |
-| Pillow and numpy | `python3 -c "import PIL, numpy"` |
+| Pillow and numpy | `python3 -c "import PIL, numpy"`. If `uv` is installed, `uv run --with pillow --with numpy python` runs the scripts with both and changes nothing on the machine |
 
 If anything is missing, stop and ask the user before installing it. In one message, list each missing item, the command you would run, and its rough download size (Playwright package about 60 MB, Playwright's Chromium about 300 MB). Then wait for a yes.
 
@@ -129,22 +135,31 @@ Measured on one laptop (6 cores, 16 GB RAM), per sticker. Slower machines take l
 - A set of 14 stickers took about 85 s to render. Tell the user before rendering a large set, especially of kiss-cut or sheet stickers.
 - Disk: the Playwright package is about 60 MB and always needed. Playwright's Chromium adds about 300 MB, and is not needed when Chrome or Edge is installed.
 
+Run from `work/`:
+
 ```bash
-node scripts/render.js svg/ render/
-python3 scripts/finish.py render/ out/ --peel name-a name-b:bl name-c:r:0.3
-python3 scripts/finish.py render/ out/ --no-shadow
+node SKILL_DIR/scripts/render.js svg/ render/
+python3 SKILL_DIR/scripts/finish.py render/ out/ --peel name-a name-b:bl name-c:r:0.3
+python3 SKILL_DIR/scripts/finish.py render/ out/ --no-shadow
 ```
+
+Use whichever Python command worked in the check (`python3`, `python`, `py`, or `uv run --with pillow --with numpy python`).
 
 - `render.js` renders each SVG at 3× on a transparent background.
 - `finish.py` writes `out/clean/<name>.png` (cropped to the cut, no shadow) and `out/mockup/<name>.png` (hug shadow unless `--no-shadow`, peel where asked).
 - A peel is a curl: the lifted part rolls back into a silver tube with a soft shadow under it. `--peel NAME:WHERE:SIZE` sets the corner or edge and the size for one sticker; `--peel-size` changes the default (0.22) for all.
 - Peel only when asked; in a set without instructions, peel about a third, never all.
-- For a sheet, run `scripts/sheet.py` after rendering (see `cuts/sheet.md`).
+- For a sheet, run `SKILL_DIR/scripts/sheet.py` after rendering (see `cuts/sheet.md`).
 - For a set, zip `out/` for the user.
 
 ## 4. Check
 
-Look at every mockup before showing it. Put them on a dark (`#1e1e22`) and a light (`#ececef`) background, side by side, and check:
+Look at every mockup before showing it. Put them on a dark (`#1e1e22`) and a light (`#ececef`) background, side by side, then open the image and check:
+
+```bash
+python3 SKILL_DIR/scripts/preview.py preview.png out/mockup/*.png
+```
+
 
 | Check | Fix |
 |---|---|

@@ -27,7 +27,7 @@ The filter grows the silhouette by 18px, softens it and thresholds it back, so e
 ## Mockup and peel
 
 - Hug shadow on every mockup.
-- Peel only when asked, or about a third of a set. Any corner or edge can curl, round ones too. `--peel name:br`, `--peel name:r:0.3`.
+- Peel only when asked, or about a third of a set. Any corner or edge can curl. On a round outline (a vinyl, a coin) use a corner direction, not an edge, and size 0.15. `--peel name:br`, `--peel name:r:0.3`.
 
 ## Print note
 

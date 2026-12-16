@@ -4,7 +4,18 @@
 // <name>.sticker.png, so finish.py can peel the sticker off its backing.
 const fs = require('fs');
 const path = require('path');
-const { chromium } = require('playwright');
+
+// Find Playwright next to this script, in the working folder, or on NODE_PATH.
+function loadPlaywright() {
+  for (const name of ['playwright', 'playwright-core']) {
+    try {
+      return require(require.resolve(name, { paths: [__dirname, process.cwd()] }));
+    } catch {}
+  }
+  console.error('Playwright not found. Install it in the working folder (npm install playwright, or bun add playwright) and run this script from there.');
+  process.exit(1);
+}
+const { chromium } = loadPlaywright();
 
 const FONTS = 'https://fonts.googleapis.com/css2?family=Anton&family=Black+Han+Sans' +
   '&family=JetBrains+Mono:wght@600&family=Space+Grotesk:wght@500;700&display=swap';

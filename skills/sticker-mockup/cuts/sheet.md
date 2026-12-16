@@ -13,7 +13,7 @@ The request says sheet, sticker sheet, pack, page or set "on one page", or asks 
 3. Lay them out; the page itself is the backing:
 
 ```bash
-python3 scripts/sheet.py out render/a.sticker.png render/b.sticker.png ... --name sheet --size a6
+python3 SKILL_DIR/scripts/sheet.py out render/a.sticker.png render/b.sticker.png ... --name sheet --size a6
 ```
 
 | `--size` | Pixels (at 3x) | Use |
@@ -22,12 +22,12 @@ python3 scripts/sheet.py out render/a.sticker.png render/b.sticker.png ... --nam
 | `a5` | 1748 × 2480 | 8–16 stickers |
 | `square` | 1600 × 1600 | social posts |
 
-The script packs the stickers in rows, shrinks them until all fit, draws a pale backing page and a faint cut line around each, and writes `clean/<name>.png` and `mockup/<name>.png` (with a hug shadow under the page).
+The script packs the stickers in rows and shrinks them all by one shared scale until they fit, so the sizes you drew stay in proportion. It draws a pale backing page and a faint cut line around each, and writes `clean/<name>.png` and `mockup/<name>.png` (with a hug shadow under the page).
 
 ## Rules
 
 - 4–9 stickers reads best. More than 12 at A6 gets too small to read.
-- Mix sizes: one or two hero stickers and smaller fillers.
+- Mix sizes: one or two hero stickers and smaller fillers. Size them in the SVGs: draw a filler smaller on its 600×600 canvas, and the sheet keeps that difference.
 - Do not peel stickers on a sheet; the whole sheet gets the shadow.
 
 ## Print note

@@ -31,7 +31,7 @@ Use the same element twice: once in each `SLOT:SILHOUETTE`.
 
 - Keep every word and line at least 18px inside the inner edge.
 - Ring text on a circle: see SKILL.md, "Ring text".
-- A circle peels on any side (`tl` reads best); a square peels from a corner.
+- A circle or oval peels from a corner direction (`tl`, `tr`, `bl`, `br`; `tl` reads best), never an edge (`r`, `l`, `t`, `b`): an edge peel cuts a flat side into a round sticker. Use size 0.15 so the curl stays clear of the lettering. A square peels from a corner.
 
 ## Print note
 
