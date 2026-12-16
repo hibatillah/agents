@@ -19,7 +19,7 @@ Installs everything in this repo as one plugin, including future subagents and h
 2. Click **Add marketplace** and choose **From repository**.
 3. Paste the repository URL, `https://github.com/hibatillah/agents`, then click **Add**.
 
-### Generic skills only
+### Skills only
 
 For other agents, or to pick individual skills. This installs skills only, not hooks, themes or subagents.
 
@@ -44,20 +44,3 @@ npx skills add hibatillah/agents
 | `cobalt` | Theme | Brighter blue with a dark layer |
 
 Themes draw in the Claude desktop app's Code tab only. Switch with `/hibatillah:theme <name>` or `off`.
-
-## Skills from other repositories
-
-The `hibatillah` plugin also includes these skills (`/hibatillah:create-readme`). Each is an unmodified copy, kept apart from my own skills in `external_skills/<name>/`.
-
-| Name | Source | License | What it does |
-| --- | --- | --- | --- |
-| `codegraph-ast-grep` | [stark-ai-de/agent-skills](https://github.com/stark-ai-de/agent-skills) | Apache-2.0 | Sets up, updates or diagnoses CodeGraph and ast-grep for coding agents |
-| `create-readme` | [github/awesome-copilot](https://github.com/github/awesome-copilot) | MIT | Creates a README.md for a project |
-| `documentation-writer` | [github/awesome-copilot](https://github.com/github/awesome-copilot) | MIT | Writes software documentation using the Diátaxis framework |
-| `security-audit` | [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill) | MIT | Security review and audit of codebases, APIs and services |
-| `terms-of-service` | [shawnpang/startup-founder-skills](https://github.com/shawnpang/startup-founder-skills) | MIT | Drafts, reviews or updates terms of service for a SaaS product |
-| `privacy-policy` | [phuryn/pm-skills](https://github.com/phuryn/pm-skills) | MIT | Drafts a privacy policy with compliance considerations |
-| `subagent-creator` | [tech-leads-club/agent-skills](https://github.com/tech-leads-club/agent-skills) | CC-BY-4.0 | Guides creating subagents with isolated context |
-| `documentation-and-adrs` | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | MIT | Records architecture decisions (ADRs) and documentation, and checks whether docs have drifted from the code |
-
-Each folder has the upstream `LICENSE` and a `SOURCE.md` naming the commit it was copied from.

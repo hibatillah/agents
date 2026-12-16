@@ -31,7 +31,7 @@ Use the same element twice: once in each `SLOT:SILHOUETTE`.
 
 - Keep every word and line at least 18px inside the inner edge.
 - Ring text on a circle: see SKILL.md, "Ring text".
-- A square corner peels best; a circle shows only a shadow.
+- A circle peels on any side (`tl` reads best); a square peels from a corner.
 
 ## Print note
 

@@ -9,11 +9,25 @@ const { chromium } = require('playwright');
 const FONTS = 'https://fonts.googleapis.com/css2?family=Anton&family=Black+Han+Sans' +
   '&family=JetBrains+Mono:wght@600&family=Space+Grotesk:wght@500;700&display=swap';
 
+// Use Playwright's own Chromium if it is installed, else an installed Chrome or Edge.
+async function launchBrowser() {
+  const errors = [];
+  for (const channel of [undefined, 'chrome', 'msedge']) {
+    try {
+      return await chromium.launch(channel ? { channel } : {});
+    } catch (error) {
+      errors.push(`${channel || 'playwright chromium'}: ${error.message.split('\n')[0]}`);
+    }
+  }
+  console.error('No browser found. Install Chrome or Edge, or run: npx playwright install chromium\n' + errors.join('\n'));
+  process.exit(1);
+}
+
 (async () => {
   const [src, out] = process.argv.slice(2);
   if (!src || !out) { console.error('usage: node render.js <svg-dir> <out-dir>'); process.exit(1); }
   fs.mkdirSync(out, { recursive: true });
-  const browser = await chromium.launch();
+  const browser = await launchBrowser();
   const page = await browser.newPage({ viewport: { width: 600, height: 600 }, deviceScaleFactor: 3 });
   for (const file of fs.readdirSync(src).filter((f) => f.endsWith('.svg')).sort()) {
     const svg = fs.readFileSync(path.join(src, file), 'utf8');

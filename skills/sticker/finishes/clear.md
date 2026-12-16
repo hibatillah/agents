@@ -10,10 +10,10 @@ The request says clear, transparent, see-through, window or glass sticker.
 
 | Template value | Set to |
 |---|---|
-| `__BORDER__` | `#ffffff` |
-| `__BORDER_OPACITY__` | `0.28` |
+| `__BORDER__` | `#dde3ea` (a cool frost, so the edge still shows on a white page) |
+| `__BORDER_OPACITY__` | `0.3` |
 | Ink | `#1b1b1f` (or `#ffffff` for a design meant for dark glass) |
-| Background | none: the film |
+| Background | none: the border colour runs under the whole sticker and is the film |
 | Fills | full opacity, flat |
 
 ## Slots
@@ -27,12 +27,13 @@ The request says clear, transparent, see-through, window or glass sticker.
 ```
 
 ```svg SURFACE
-<rect x="-320" y="-320" width="640" height="640" fill="#ffffff" fill-opacity=".12"/>
+<rect x="-320" y="-320" width="640" height="640" fill="url(#film)"/>
 ```
 
 ```svg FINISH_TOP
-<rect x="-320" y="-320" width="640" height="640" fill="url(#film)" style="mix-blend-mode:screen"/>
 ```
+
+The sheen sits under the art on purpose: on top it turns dark ink grey. Do not add a second fill to the surface: the border already runs under the whole sticker, and a second layer doubles the film into smoked grey plastic.
 
 ## Art rules for this finish
 
@@ -48,6 +49,8 @@ A clear sticker is almost invisible on a white page. Judge it on the dark and th
 | Looks like | Fix |
 |---|---|
 | Looks like a white sticker | `__BORDER_OPACITY__` too high (keep 0.2–0.35) |
+| Looks like grey smoked plastic | A fill was added to the surface on top of the border; remove it |
+| Dark ink looks grey in a band | The sheen was moved to `FINISH_TOP`; keep it in the surface |
 | The sticker vanishes | Art too thin or too light; add solid fills |
 
 ## Print note

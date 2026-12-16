@@ -1,11 +1,27 @@
 ---
 name: sticker
-description: Use when the user describes a sticker they want designed or mocked up: die-cut, kiss-cut, round, square, a sticker sheet, holographic, glossy, matte, clear, gold foil or glitter. Builds the sticker as SVG line art and renders transparent PNG mockups plus clean versions.
+description: Designs a sticker from a short description and renders it as transparent PNG mockups. Use when the user asks for a sticker or sticker mockup, in any finish (glossy, holographic, matte, clear, gold foil, glitter) or cut (die-cut, kiss-cut, round or square shape, sheet).
+argument-hint: "[what the sticker shows] [glossy|holographic|matte|clear|gold-foil|glitter] [die-cut|kiss-cut|shape|sheet] [shadow|no-shadow] [peel[:br|bl|tr|tl|r|l|t|b][:size]|no-peel]"
 ---
 
 # Sticker
 
-Turns a short description into sticker mockups: an SVG built from simple shapes, line art and lettering, rendered to transparent PNGs. Every sticker ships twice: a **mockup** (soft shadow, some with a peeled corner) and a **clean** version (no shadow, no peel).
+Turns a short description into sticker mockups: an SVG built from simple shapes, line art and lettering, rendered to transparent PNGs. Every sticker ships twice: a **mockup** (soft shadow, peeled corner if asked) and a **clean** version (no shadow, no peel).
+
+## Arguments
+
+Read the request or the arguments (`$ARGUMENTS`) for these options, in any order. Anything else is the description of what the sticker shows.
+
+| Option | Values | Default |
+|---|---|---|
+| Finish | `glossy`, `holographic`, `matte`, `clear`, `gold-foil`, `glitter` | `glossy` |
+| Cut | `die-cut`, `kiss-cut`, `shape`, `sheet` | `die-cut` |
+| Shadow | `shadow`, `no-shadow` | `shadow` |
+| Peel | `peel`, `peel:<where>`, `peel:<where>:<size>`, `no-peel` | `no-peel` for one sticker; about a third of a set |
+| Peel where | corner `br` `bl` `tr` `tl`, or edge `r` `l` `t` `b` | `br` |
+| Peel size | how far the curl reaches in, as a share of the sticker's shorter side, `0.1`–`0.4` | `0.22` |
+
+State the defaults you used in one line, so the user can change them.
 
 This skill draws with code. It suits icons, badges, lettering, simple objects and line art. It cannot draw a detailed illustration, a portrait or a painted scene: say so before starting and offer a simpler, iconic version instead.
 
@@ -78,16 +94,51 @@ Art rules for every finish:
 
 ## 3. Render
 
-Needs Node with Playwright and Chromium, and Python 3 with Pillow and numpy. Fonts come from Google Fonts, so rendering needs network access. Paths are relative to this skill's folder.
+Needs Node with Playwright, a Chromium-based browser, and Python 3 with Pillow and numpy. `render.js` uses Playwright's own Chromium if it is installed, and otherwise an installed Chrome or Edge, so `npx playwright install chromium` is only needed when neither browser is on the machine. Fonts come from Google Fonts, so rendering needs network access. Paths are relative to this skill's folder.
+
+### Check before rendering, and ask before installing
+
+Before the first render, check what is there. Run each check and install nothing:
+
+| Needed | Check |
+|---|---|
+| Node | `node --version` |
+| Playwright package | `node -e "require('playwright')"` |
+| Chrome, Edge or Playwright's Chromium | `render.js` reports "No browser found" if none works |
+| Python 3 | `python3 --version` (on Windows also `python --version` or `py --version`) |
+| Pillow and numpy | `python3 -c "import PIL, numpy"` |
+
+If anything is missing, stop and ask the user before installing it. In one message, list each missing item, the command you would run, and its rough download size (Playwright package about 60 MB, Playwright's Chromium about 300 MB). Then wait for a yes.
+
+- Never install anything without a yes: no runtime, package, browser or package manager, through any tool (`pip`, `npm`, `npx`, `bun`, `uv`, `winget`, `brew`, `apt` or another). A yes for one item does not cover the others.
+- Prefer what the machine already has: an installed Chrome or Edge over Playwright's Chromium, and the user's own package manager over a new one.
+- If the user says no, or a check fails and cannot be fixed, give them the SVG files from step 2. They open in any browser and show the finished design and finish, without the PNG export, shadow and peel that the scripts add. The SVGs name their fonts but do not load them, so before handing them over add `<style>@import url('<the FONTS address in render.js>');</style>` as the first child of each `<svg>`; then a browser that is online shows the right fonts.
+
+### Resources
+
+Measured on one laptop (6 cores, 16 GB RAM), per sticker. Slower machines take longer but need about the same memory.
+
+| Step | Time | Peak memory |
+|---|---|---|
+| `render.js`, die-cut or shape | 2–3 s | about 450 MB with Playwright's Chromium, about 1.1 GB with installed Chrome or Edge |
+| `render.js`, kiss-cut | 12–13 s (three renders and a wide backing filter) | about 450 MB |
+| `finish.py` | about 1 s | 550–650 MB |
+| `sheet.py`, 5 stickers | about 2 s | about 100 MB |
+
+- The steps run one after another, so the most memory in use at once is about 1 GB. A machine with 4 GB of RAM is enough.
+- A set of 14 stickers took about 85 s to render. Tell the user before rendering a large set, especially of kiss-cut or sheet stickers.
+- Disk: the Playwright package is about 60 MB and always needed. Playwright's Chromium adds about 300 MB, and is not needed when Chrome or Edge is installed.
 
 ```bash
 node scripts/render.js svg/ render/
-python3 scripts/finish.py render/ out/ --peel name-a name-b:bl
+python3 scripts/finish.py render/ out/ --peel name-a name-b:bl name-c:r:0.3
+python3 scripts/finish.py render/ out/ --no-shadow
 ```
 
 - `render.js` renders each SVG at 3× on a transparent background.
-- `finish.py` writes `out/clean/<name>.png` (cropped to the cut, no shadow) and `out/mockup/<name>.png` (hug shadow on all, peel where asked).
-- Peel about a third of a set, never all, and only a sharp or near-sharp corner: `br` (default), `bl`, `tr`, `tl`.
+- `finish.py` writes `out/clean/<name>.png` (cropped to the cut, no shadow) and `out/mockup/<name>.png` (hug shadow unless `--no-shadow`, peel where asked).
+- A peel is a curl: the lifted part rolls back into a silver tube with a soft shadow under it. `--peel NAME:WHERE:SIZE` sets the corner or edge and the size for one sticker; `--peel-size` changes the default (0.22) for all.
+- Peel only when asked; in a set without instructions, peel about a third, never all.
 - For a sheet, run `scripts/sheet.py` after rendering (see `cuts/sheet.md`).
 - For a set, zip `out/` for the user.
 

@@ -31,7 +31,7 @@ The art is scaled to `0.78` so the backing fits the canvas.
 
 ## Render and mockup
 
-`render.js` sees `id="backing"` and writes three files: `<name>.png`, `<name>.backing.png` and `<name>.sticker.png`. `finish.py` uses the pair, so a `--peel` lifts only the sticker and the backing shows underneath. Peel a sharp corner of the sticker, not of the backing.
+`render.js` sees `id="backing"` and writes three files: `<name>.png`, `<name>.backing.png` and `<name>.sticker.png`. `finish.py` uses the pair, so a `--peel` lifts only the sticker and the backing shows underneath. The curl lifts the sticker, never the backing.
 
 ## Print note
 

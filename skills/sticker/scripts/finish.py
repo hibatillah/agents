@@ -1,9 +1,12 @@
 """Turn rendered stickers into clean and mockup PNGs.
 
 Usage:
-  python3 finish.py <render-dir> <out-dir> [--peel NAME[:CORNER] ...]
+  python3 finish.py <render-dir> <out-dir> [--peel NAME[:WHERE[:SIZE]] ...] [--peel-size SIZE]
 
-CORNER is br (default), bl, tr or tl.
+WHERE is a corner (br default, bl, tr, tl) or an edge (r, l, t, b).
+SIZE is how far the curl reaches in, as a share of the sticker's shorter side
+(default 0.22). --peel-size changes the default for every peel.
+--no-shadow leaves the hug shadow off the mockups.
 Writes <out-dir>/clean/<name>.png (no shadow, no peel, cropped to the cut)
 and <out-dir>/mockup/<name>.png (hug shadow, plus a peel where asked).
 Kiss-cut renders (<name>.backing.png + <name>.sticker.png) peel the sticker
@@ -17,8 +20,6 @@ import os
 import numpy as np
 from PIL import Image, ImageFilter
 
-PAPER_FOLD = np.array([246, 246, 244], np.float32)
-PAPER_TIP = np.array([206, 207, 212], np.float32)
 
 
 def crop(im, threshold=8):
@@ -26,49 +27,95 @@ def crop(im, threshold=8):
     return im.crop(box) if box else im
 
 
-def peel(im, corner="br", depth=0.13):
-    """Fold one corner over a 45-degree line and show the paper back."""
-    a = np.array(im.convert("RGBA")).astype(np.float32)
-    flip_x, flip_y = corner in ("bl", "tl"), corner in ("tr", "tl")
-    if flip_x:
-        a = a[:, ::-1]
-    if flip_y:
-        a = a[::-1]
-    h, w = a.shape[:2]
-    ys, xs = np.mgrid[0:h, 0:w]
-    alpha = a[..., 3] / 255.0
-    if not (alpha > 0.5).any():
+DIRECTIONS = {
+    "br": (1, 1), "bl": (-1, 1), "tr": (1, -1), "tl": (-1, -1),
+    "r": (1, 0), "l": (-1, 0), "t": (0, -1), "b": (0, 1),
+}
+BACK = np.array([214, 217, 223], np.float32)  # silver-grey back of the vinyl
+DEFAULT_PEEL_SIZE = 0.22
+
+
+def sample(image, x, y):
+    """Bilinear RGBA lookup at float coordinates; transparent outside the image."""
+    h, w = image.shape[:2]
+    x0, y0 = np.floor(x).astype(int), np.floor(y).astype(int)
+    fx, fy = (x - x0)[..., None], (y - y0)[..., None]
+    out = np.zeros(x.shape + (4,), np.float32)
+    for dx, dy, weight in ((0, 0, (1 - fx) * (1 - fy)), (1, 0, fx * (1 - fy)), (0, 1, (1 - fx) * fy), (1, 1, fx * fy)):
+        xi, yi = x0 + dx, y0 + dy
+        ok = (xi >= 0) & (xi < w) & (yi >= 0) & (yi < h)
+        values = np.zeros(x.shape + (4,), np.float32)
+        values[ok] = image[yi[ok], xi[ok]]
+        out += values * weight
+    return out
+
+
+def over(bottom, top):
+    """Alpha-composite two float RGBA arrays (alpha 0-1)."""
+    a_top, a_bottom = top[..., 3:4], bottom[..., 3:4]
+    a_out = a_top + a_bottom * (1 - a_top)
+    rgb = (top[..., :3] * a_top + bottom[..., :3] * a_bottom * (1 - a_top)) / np.maximum(a_out, 1e-6)
+    return np.concatenate([rgb, a_out], axis=-1)
+
+
+def peel(im, direction="br", size=DEFAULT_PEEL_SIZE):
+    """Lift one corner or edge into a curl that shows the silver back, with a soft shadow under it.
+
+    size is how far the peel reaches in, as a share of the sticker's shorter side.
+    """
+    src = np.array(im.convert("RGBA")).astype(np.float32)
+    src[..., 3] /= 255.0
+    h, w = src.shape[:2]
+    solid = src[..., 3] > 0.5
+    if not solid.any():
         return im
-    k = depth * (w + h) / 2
-    c = (xs + ys)[alpha > 0.5].max() - k  # fold line x + y = c, measured from the real corner
-    cut = (xs + ys) > c
-    src = cut & (alpha > 0.02)
-    out = a.copy()
-    out[cut, 3] = 0
-    sy, sx = ys[src], xs[src]
-    ry, rx = np.round(c - sx).astype(int), np.round(c - sy).astype(int)
-    ok = (rx >= 0) & (rx < w) & (ry >= 0) & (ry < h)
-    flap = np.zeros((h, w), np.float32)
-    flap[ry[ok], rx[ok]] = alpha[sy[ok], sx[ok]]
-    flap_img = Image.fromarray((flap * 255).astype(np.uint8))
-    flap_img = flap_img.filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(0.8))
-    flap = np.array(flap_img) / 255.0
-    cast = np.array(flap_img.filter(ImageFilter.GaussianBlur(10))) / 255.0
-    cast = np.roll(np.roll(cast, 10, 0), 10, 1) * 0.45
-    base = out[..., 3] / 255.0
-    rgb = out[..., :3] * (1 - cast[..., None] * (base[..., None] > 0))
-    t = np.clip((c - (xs + ys)) / max(k, 1), 0, 1)[..., None]
-    paper = PAPER_FOLD * (1 - t) + PAPER_TIP * t
-    rgb = rgb * (1 - flap[..., None]) + paper * flap[..., None]
-    na = np.clip(base + flap * (1 - base), 0, 1)
-    crease = (np.abs((xs + ys) - c) < 2.2) & (na > 0.5)
-    rgb[crease] *= 0.85
-    res = np.dstack([rgb, na * 255])
-    if flip_y:
-        res = res[::-1]
-    if flip_x:
-        res = res[:, ::-1]
-    return Image.fromarray(res.clip(0, 255).astype(np.uint8), "RGBA")
+    nx, ny = DIRECTIONS[direction]
+    length = (nx * nx + ny * ny) ** 0.5
+    nx, ny = nx / length, ny / length
+    ys, xs = np.mgrid[0:h, 0:w].astype(np.float32)
+    along = xs * nx + ys * ny
+    rows, cols = np.nonzero(solid)
+    reach = size * min(rows.max() - rows.min(), cols.max() - cols.min())
+    fold = along[solid].max() - reach
+    radius = float(max(reach * 0.3, 4.0))
+    p = along - fold  # distance past the fold line, outward
+
+    def source(distance):
+        return sample(src, xs + (distance - p) * nx, ys + (distance - p) * ny)
+
+    base = src.copy()
+    base[..., 3] *= np.clip(0.5 - p, 0, 1)
+
+    on_tube = (p > -1) & (p < radius)
+    ratio = np.clip(p / radius, -1, 1)
+    # front of the curl, rising from the fold: the art, darkening as it turns away
+    theta_front = np.arcsin(ratio)
+    front = source(radius * theta_front)
+    front[..., :3] *= (0.3 + 0.7 * np.cos(theta_front) ** 2)[..., None]
+    front[..., 3] *= on_tube
+    # back of the curl, rolling over the top: silver with a highlight band
+    theta_back = np.pi - np.arcsin(np.clip(ratio, 0, 1))
+    back = source(radius * theta_back)
+    shine = 0.62 + 0.38 * np.exp(-((theta_back - 0.78 * np.pi) / 0.2) ** 2) - 0.22 * np.exp(-((theta_back - np.pi) / 0.12) ** 2)
+    back_alpha = back[..., 3] * (on_tube & (p >= 0))
+    back = np.dstack([BACK * shine[..., None], back_alpha])
+    # past half a turn the flap lies flat on the sticker, back side up
+    flat = source(np.pi * radius - p)
+    flat_alpha = flat[..., 3] * (p < 0)
+    flat_shade = 0.9 + 0.1 * np.clip(-p / radius, 0, 1)
+    flat = np.dstack([BACK * flat_shade[..., None], flat_alpha])
+
+    lifted = np.clip(back[..., 3] + flat[..., 3] + front[..., 3], 0, 1)
+    lifted_image = Image.fromarray((lifted * 255).astype(np.uint8))
+    blur = float(max(reach * 0.08, 3))
+    shadow_alpha = np.array(lifted_image.filter(ImageFilter.GaussianBlur(blur))).astype(np.float32) / 255.0
+    shift = int(round(blur * 0.8))
+    shadow_alpha = np.roll(np.roll(shadow_alpha, int(round(-nx * shift)) + shift // 2, 1), int(round(-ny * shift)) + shift, 0)
+    shadow = np.dstack([np.full((h, w, 3), 18, np.float32), shadow_alpha * 0.38])
+
+    result = over(over(over(over(base, shadow), front), back), flat)
+    result[..., 3] *= 255
+    return Image.fromarray(result.clip(0, 255).astype(np.uint8), "RGBA")
 
 
 def hug(im, pad=60):
@@ -92,9 +139,17 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("render_dir")
     ap.add_argument("out_dir")
-    ap.add_argument("--peel", nargs="*", default=[], help="NAME or NAME:CORNER")
+    ap.add_argument("--peel", nargs="*", default=[], help="NAME, NAME:WHERE or NAME:WHERE:SIZE")
+    ap.add_argument("--no-shadow", action="store_true", help="mockups without the hug shadow")
+    ap.add_argument("--peel-size", type=float, default=DEFAULT_PEEL_SIZE, help="default curl size, share of the shorter side")
     args = ap.parse_args()
-    peels = dict((p.split(":") + ["br"])[:2] for p in args.peel)
+    peels = {}
+    for spec in args.peel:
+        parts = spec.split(":")
+        name = parts[0]
+        where = parts[1] if len(parts) > 1 and parts[1] else "br"
+        size = float(parts[2]) if len(parts) > 2 and parts[2] else args.peel_size
+        peels[name] = (where, size)
     for sub in ("clean", "mockup"):
         os.makedirs(os.path.join(args.out_dir, sub), exist_ok=True)
     for path in sorted(glob.glob(os.path.join(args.render_dir, "*.png"))):
@@ -108,11 +163,11 @@ def main():
         if os.path.exists(backing) and os.path.exists(sticker):
             top = Image.open(sticker).convert("RGBA")
             if name in peels:
-                top = peel(top, peels[name])
+                top = peel(top, *peels[name])
             mock = Image.alpha_composite(Image.open(backing).convert("RGBA"), top)
         else:
-            mock = peel(full, peels[name]) if name in peels else full
-        hug(crop(mock)).save(os.path.join(args.out_dir, "mockup", name + ".png"))
+            mock = peel(full, *peels[name]) if name in peels else full
+        (crop(mock) if args.no_shadow else hug(crop(mock))).save(os.path.join(args.out_dir, "mockup", name + ".png"))
         print("finished", name, "(peeled)" if name in peels else "")
 
 
