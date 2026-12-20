@@ -1,6 +1,6 @@
 # Personal weights - DRAFT
 
-Draft from Bib's voice call, Dec 13-14, 2026. Read by the rate skill in personal mode.
+Draft from the user's voice call, Dec 13-14, 2026. Read by the rate skill in personal mode.
 Used only when the skill is called with the keyword `personal` as an argument; the default mode stays objective.
 
 Skill name: rename `watch` to `rate` (decided Dec 14, 2026). The user names the title; the skill only scores it.
