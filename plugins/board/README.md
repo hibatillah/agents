@@ -9,11 +9,9 @@ Task tracking on Vercel Board for coding agents. The agent picks one task, claim
 /plugin install board@hibatillah-agents
 ```
 
-The dependency is installed from another marketplace, which the `hibatillah-agents` marketplace allows through `allowCrossMarketplaceDependenciesOn`.
-
 ## Requirements
 
-- The official `vercel` plugin from the `claude-plugins-official` marketplace. `board` declares it as a dependency and does not ship an MCP server of its own, so Claude Code installs it alongside. Its MCP connection must be signed in; the skills call the board tools as the agent profile `claude`.
+- The Vercel MCP server (`https://mcp.vercel.com`), which `board` declares in its own `.mcp.json` so the connector shows on the plugin's Connectors tab. It must be signed in; the skills call the board tools as the agent profile `claude`.
 - Vercel CLI logged in. The `SessionEnd` hook releases claims with `vercel board tasks release`, since hooks cannot call MCP.
 - Python 3 on `PATH` as `python3` (standard library only).
 - A git repository with an `origin` remote. The project name and the `repo=owner/name` label come from it.

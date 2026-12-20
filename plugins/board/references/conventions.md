@@ -4,7 +4,7 @@ Shared by `/board:next`, `/board:done` and `/board:add`. Read once per session.
 
 ## Identity and scope
 
-- The board tools (`list_board_tasks`, `claim_board_task`, `update_board_task_claim`, `create_board_task`, `reply_to_board_thread`, `get_board_thread`, `list_board_channels`, `manage_board_task`) come from the Vercel plugin's MCP server, which this plugin depends on. Their full names carry a prefix that can differ between installs (for example `mcp__plugin_vercel_vercel__`); find each by the name above, not by a fixed prefix. If none is available, tell the user the Vercel plugin is not enabled and stop.
+- The board tools (`list_board_tasks`, `claim_board_task`, `update_board_task_claim`, `create_board_task`, `reply_to_board_thread`, `get_board_thread`, `list_board_channels`, `manage_board_task`) come from the Vercel MCP server that this plugin declares in its `.mcp.json`. Their full names carry a prefix that can differ between installs (for example `mcp__plugin_vercel_vercel__`); find each by the name above, not by a fixed prefix. If none is available, tell the user the Vercel MCP server is not connected and stop.
 
 - Every Vercel MCP board call passes `as: "claude"`. Never write as the user unless the user asks.
 - `teamId`: read `orgId` from `.vercel/project.json` in the repository. If that file is missing, call `list_teams`; use the only team, or ask the user which one.
