@@ -13,7 +13,7 @@ Where each part of the `rate` formula comes from, and which numbers are our own 
 
 ## Taste fit (personal mode)
 
-- **Content-based filtering.** Matching a profile of the user's preferences against features of each item (here, genres and setting tags) is the standard content-based recommendation method. No source is cited for this step.
+- **Content-based filtering.** Matching a profile of the user's preferences against features of each item (here, genres and setting tags) is the standard content-based recommendation method. TODO before publishing: confirm and cite the survey sources, for example Pazzani & Billsus, "Content-Based Recommendation Systems" (The Adaptive Web, 2007) and Lops, de Gemmis & Semeraro, "Content-based Recommender Systems: State of the Art and Trends" (Recommender Systems Handbook, 2011). Not yet checked.
 
 ## Design choices (not from research)
 
@@ -24,3 +24,5 @@ These numbers are starting points chosen for this skill, to be tuned against tit
 - Warning cut-offs: 1.5 points, 20 points, 15% one-star votes.
 - Taste weights on a -1 to +1 scale, taste fit capped at 1 point.
 - Genre 70% and setting 30% in the taste fit.
+
+Full research notes: "Cara memberi skor drama, film, dan series" (Claude Doc, Dec 13, 2026).
