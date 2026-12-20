@@ -1,17 +1,17 @@
 # CLAUDE.md
 
-Guidance for agents working in this repo (`hibatillah/agents`). It holds his agent tooling, packaged as one Claude Code plugin (`.claude-plugin/`). Today it holds skills, the first being `skills/tone`, invoked as `/hibatillah:tone`. Commands, subagents, and hooks will be added later.
+Guidance for agents working in this repo (`hibatillah/agents`). It holds his agent tooling, packaged as a Claude Code plugin marketplace (`.claude-plugin/marketplace.json`) with two plugins: `plugins/hibatillah` (day-to-day skills, invoked as `/hibatillah:tone`) and `plugins/board` (task tracking on Vercel Board, invoked as `/board:next`, `/board:done`, `/board:add`).
 
 ## Layout
 
-- Put each component type in its plugin-standard directory at the repo root: `skills/`, `commands/`, `agents/`, `hooks/`.
+- Put each plugin under `plugins/<name>/`, with a `.claude-plugin/plugin.json` and each component type in its plugin-standard directory: `skills/`, `commands/`, `agents/`, `hooks/`. Marketplace sources start with `./plugins/`.
 - Put helper files a command or hook runs in `scripts/`, and reference them as `${CLAUDE_PLUGIN_ROOT}/scripts/<file>`. An installed plugin runs from a cache copy, so repo-relative or `~/.claude` paths break.
 - Keep the README "What's inside" table in sync with what exists, in the same change that adds or removes a component.
-- Never put another author's skill in `skills/`. Copy it unmodified into `external_skills/<name>/`, with the upstream `LICENSE` and a `SOURCE.md` naming the upstream repo, path and commit. `plugin.json` loads `external_skills/` into the `hibatillah` plugin, so no manifest or marketplace entry is needed. Don't list them in the README; their `SOURCE.md` and `LICENSE` give the credit.
+- Never put another author's skill in `skills/`. Copy it unmodified into `plugins/hibatillah/external_skills/<name>/`, with the upstream `LICENSE` and a `SOURCE.md` naming the upstream repo, path and commit. `plugin.json` loads `external_skills/` into the `hibatillah` plugin, so no manifest or marketplace entry is needed. Don't list them in the README; their `SOURCE.md` and `LICENSE` give the credit.
 - Don't point marketplace entries at other repos (`git-subdir`, `github`, `url`): they work in Claude Code but claude.ai does not show them.
 - To update a third-party skill, read what changed upstream, copy the folder again, and update the commit in its `SOURCE.md`.
-- After changing `marketplace.json`, `plugin.json` or `external_skills/`, run `claude plugin validate .` and install each changed entry under a throwaway `CLAUDE_CONFIG_DIR`. Then confirm `claude plugin details hibatillah@hibatillah-agents` lists exactly the expected skills.
-- Keep the plugin name `hibatillah` identical in `plugin.json`, the `marketplace.json` plugin entry, and the README install command. The marketplace name is `hibatillah-agents`.
+- After changing `marketplace.json`, `plugin.json` or `external_skills/`, run `claude plugin validate .` and `claude plugin validate ./plugins/<name>`, and install each changed entry under a throwaway `CLAUDE_CONFIG_DIR`. Then confirm `claude plugin details hibatillah@hibatillah-agents` lists exactly the expected skills.
+- Keep each plugin name (`hibatillah`, `board`) identical in its `plugin.json`, its `marketplace.json` entry, and the README install command. The marketplace name is `hibatillah-agents`.
 - Name components without the `hibatillah` prefix; the plugin namespace supplies it (`/hibatillah:tone`).
 
 ## Rules
@@ -20,5 +20,6 @@ Guidance for agents working in this repo (`hibatillah/agents`). It holds his age
 - Keep every component free of personal and work information: no project, company, product, or colleague names, no facts from his work or life, no raw sentences copied from his messages. Examples are patterns and neutral templates with placeholders (A, B, X).
 - When he edits a draft, log the correction in the skill's corrections log as a general pattern, not as the content of the edit. Check the log for private content before every commit.
 - Change a skill's rules only with evidence from his own writing. Say when a rule is an inference.
-- After changing rules in `skills/tone`, run `uv run skills/tone/check-voice.py` on a sample draft in each language to confirm the checker still agrees with the rules.
+- After changing rules in `plugins/hibatillah/skills/tone`, run `uv run plugins/hibatillah/skills/tone/check-voice.py` on a sample draft in each language to confirm the checker still agrees with the rules.
 - Commit and push only when he asks.
+- The board plugin's hook logic is stdlib Python in `plugins/board/scripts/`; run its tests with `uv run python -m unittest discover plugins/board/scripts/tests`.

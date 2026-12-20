@@ -1,0 +1,42 @@
+[
+  {
+    "name": "codegraph-ast-grep",
+    "license": "Apache-2.0",
+    "info": "https://github.com/stark-ai-de/agent-skills"
+  },
+  {
+    "name": "create-readme",
+    "license": "MIT",
+    "info": "https://github.com/github/awesome-copilot"
+  },
+  {
+    "name": "documentation-and-adrs",
+    "license": "MIT",
+    "info": "https://github.com/addyosmani/agent-skills"
+  },
+  {
+    "name": "documentation-writer",
+    "license": "MIT",
+    "info": "https://github.com/github/awesome-copilot"
+  },
+  {
+    "name": "privacy-policy",
+    "license": "MIT",
+    "info": "https://github.com/phuryn/pm-skills"
+  },
+  {
+    "name": "security-audit",
+    "license": "MIT",
+    "info": "https://github.com/cloudflare/security-audit-skill"
+  },
+  {
+    "name": "subagent-creator",
+    "license": "CC-BY-4.0",
+    "info": "https://github.com/tech-leads-club/agent-skills"
+  },
+  {
+    "name": "terms-of-service",
+    "license": "MIT",
+    "info": "https://github.com/shawnpang/startup-founder-skills"
+  }
+]

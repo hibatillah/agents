@@ -3,11 +3,19 @@
   "owner": {
     "name": "hibatillah"
   },
+  "allowCrossMarketplaceDependenciesOn": [
+    "claude-plugins-official"
+  ],
   "plugins": [
     {
       "name": "hibatillah",
-      "source": "./",
-      "description": "Personal agent skills and tooling"
+      "source": "./plugins/hibatillah",
+      "description": "A mix of skills used day to day"
+    },
+    {
+      "name": "board",
+      "source": "./plugins/board",
+      "description": "Task tracking on Vercel Board: pick and claim a task, finish it cleanly, add new ones"
     }
   ]
 }

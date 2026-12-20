@@ -1,0 +1,13 @@
+{
+  "name": "board",
+  "description": "Task tracking on Vercel Board: pick and claim a task, finish it cleanly, add new ones",
+  "author": {
+    "name": "hibatillah"
+  },
+  "dependencies": [
+    {
+      "name": "vercel",
+      "marketplace": "claude-plugins-official"
+    }
+  ]
+}
