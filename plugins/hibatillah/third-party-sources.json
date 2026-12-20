@@ -1,5 +1,10 @@
 [
   {
+    "name": "anatomy",
+    "license": "MIT",
+    "info": "https://github.com/wheresryan22/anatomy"
+  },
+  {
     "name": "codegraph-ast-grep",
     "license": "Apache-2.0",
     "info": "https://github.com/stark-ai-de/agent-skills"
@@ -10,6 +15,11 @@
     "info": "https://github.com/github/awesome-copilot"
   },
   {
+    "name": "design-md",
+    "license": "Apache-2.0",
+    "info": "https://github.com/google-labs-code/stitch-skills"
+  },
+  {
     "name": "documentation-and-adrs",
     "license": "MIT",
     "info": "https://github.com/addyosmani/agent-skills"
@@ -18,6 +28,11 @@
     "name": "documentation-writer",
     "license": "MIT",
     "info": "https://github.com/github/awesome-copilot"
+  },
+  {
+    "name": "find-skills",
+    "license": "MIT",
+    "info": "https://github.com/vercel-labs/skills"
   },
   {
     "name": "privacy-policy",
@@ -35,8 +50,18 @@
     "info": "https://github.com/tech-leads-club/agent-skills"
   },
   {
+    "name": "teardown",
+    "license": "MIT",
+    "info": "https://github.com/jakubkrehel/skills"
+  },
+  {
     "name": "terms-of-service",
     "license": "MIT",
     "info": "https://github.com/shawnpang/startup-founder-skills"
+  },
+  {
+    "name": "ui-wireframe-reveal",
+    "license": "MIT",
+    "info": "https://github.com/willdphan/willphan-skills"
   }
 ]

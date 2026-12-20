@@ -23,6 +23,4 @@ Agent tooling by [hibatillah](https://github.com/hibatillah), published as a Cla
 | [`hibatillah`](plugins/hibatillah/README.md) | A mix of skills I use day to day, plus desktop themes. | `/plugin install hibatillah@hibatillah-agents` |
 | [`board`](plugins/board/README.md) | Task tracking on Vercel Board: pick and claim a task, finish it cleanly, add new ones. | `/plugin install board@hibatillah-agents` |
 
-The `hibatillah` plugin loads skills from other authors; their licenses are in its [THIRD_PARTY_NOTICES.md](plugins/hibatillah/THIRD_PARTY_NOTICES.md).
-
-Each plugin's README lists its contents and setup. After updating from an older install, run `/plugin marketplace update hibatillah-agents` and restart your sessions.
+The `hibatillah` plugin also loads skills from other authors; each external skill's license is in its own `LICENSE` file under `plugins/hibatillah/external_skills/<name>/`.
