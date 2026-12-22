@@ -4,6 +4,12 @@ import time
 import board_state as state
 
 WARN_SECONDS = 15 * 60
+PLAN_TOOLS = {"ExitPlanMode", "TaskCreate", "TodoWrite"}
+PLAN = (
+    "You just wrote down planned work. Your own list disappears with this session. Every item that would be its own commit "
+    "must be on the board before you work on any of them: create all the missing ones now with the board:add skill. Steps "
+    "inside one task stay in your list."
+)
 
 
 def _record(directory, payload):
@@ -24,9 +30,23 @@ def _record(directory, payload):
         state.update_session(directory, session_id, worked=True)
 
 
+def _plan_reminder(directory, payload):
+    """Once per turn: a plan or to-do list was written, so move its tasks to the board."""
+    session_id = payload.get("session_id")
+    if not session_id or not state.repo_name(payload.get("cwd") or "."):
+        return None
+    session = state.read_session(directory, session_id)
+    if session.get("plan_reminded") or session.get("skip"):
+        return None
+    state.update_session(directory, session_id, plan_reminded=True)
+    return {"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": PLAN}}
+
+
 def handle(payload, env, now=None):
     now = time.time() if now is None else now
     directory = state.data_dir(env)
+    if payload.get("tool_name") in PLAN_TOOLS:
+        return _plan_reminder(directory, payload)
     _record(directory, payload)
     for marker in state.list_markers(directory):
         if marker.get("session_id") != payload.get("session_id") or not state.is_active(marker, now):

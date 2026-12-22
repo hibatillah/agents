@@ -47,6 +47,11 @@ def run(argv):
 
     if args.command == "write":
         marker = json.loads(args.json)
+        if not isinstance(marker.get("other_tasks"), list):
+            raise ValueError(
+                "other_tasks is missing. First create a board task (board:add) for every other piece of work you know "
+                "about from this conversation, then pass their ids here, or [] when this task is the only one."
+            )
         marker.setdefault("claimed_at", now)
         marker.setdefault("phase", "claimed")
         marker.setdefault("reminded_at", 0)

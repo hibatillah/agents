@@ -1,4 +1,4 @@
-"""UserPromptSubmit hook: start a new turn, and point at board:next until it has run in this session."""
+"""UserPromptSubmit hook: start a new turn, point at board:next until it has run, and catch newly asked work."""
 import re
 
 import board_state as state
@@ -7,6 +7,15 @@ REMINDER = (
     "The board has not been read in this session yet. Invoke the board:next skill with the Skill tool now, before you "
     "answer this message or use any other tool."
 )
+
+NEW_WORK = (
+    "A board task is claimed. If this message asks for work beyond that task, create a board task for every such item "
+    "with the board:add skill before you continue."
+)
+
+
+def _context(text):
+    return {"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": text}}
 
 
 def handle(payload, env):
@@ -19,11 +28,13 @@ def handle(payload, env):
     ran_next = bool(session.get("ran_next") or "next" in typed)
     state.update_session(
         directory, session_id, ran_next=ran_next, settling="done" in typed, stop_blocks=0,
-        skip="session" if session.get("skip") == "session" else None,
+        skip="session" if session.get("skip") == "session" else None, plan_reminded=False,
     )
-    if ran_next or typed or session.get("skip") == "session" or state.session_claim(directory, session_id):
+    if typed or session.get("skip") == "session":
         return None
-    return {"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": REMINDER}}
+    if state.session_claim(directory, session_id):
+        return _context(NEW_WORK)
+    return None if ran_next else _context(REMINDER)
 
 
 if __name__ == "__main__":

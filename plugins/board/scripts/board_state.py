@@ -105,7 +105,7 @@ def update_session(directory, session_id, **fields):
     """Merge fields into the per-session state file.
 
     Fields: baseline (tree at start), ran_next, worked (tool use since the last pause), settling (board:done ran
-    this turn), stop_blocks (this turn), skip ("turn" or "session") and skip_reason.
+    this turn), stop_blocks and plan_reminded (this turn), skip ("turn" or "session") and skip_reason.
     """
     data = read_session(directory, session_id)
     data.update(fields)

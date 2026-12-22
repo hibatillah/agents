@@ -43,7 +43,7 @@ Never edit marker files by hand. Call the helper with the exact command printed 
 | `show <task_id>` / `delete <task_id>` | Read or remove a marker |
 | `cache --repo owner/name --json '{...}'` | Save the board summary |
 
-Marker fields: `task_id, channel, title, claim_token, epoch, claimed_at, lease_until, phase, session_id, repo, worktree_path, branch, reminded_at, paused_reason`. `lease_until` is epoch seconds (now + 3600). `session_id` is the id printed next to the helper command.
+Marker fields: `task_id, channel, title, claim_token, epoch, claimed_at, lease_until, phase, session_id, repo, worktree_path, branch, reminded_at, paused_reason, other_tasks`. `other_tasks` is required: the ids of the other tasks you know about, already on the board, or `[]`. `lease_until` is epoch seconds (now + 3600). `session_id` is the id printed next to the helper command.
 
 Cache JSON: `{"counts":{"ready":N,"held":N,"needs_you":N,"done":N},"ready":[{"title":"...","id":"..."}],"needs_you":[{"title":"...","id":"..."}]}` with at most 5 ready entries. Write it after any board read.
 

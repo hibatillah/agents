@@ -8,14 +8,14 @@ START = (
     "REQUIRED FIRST ACTION: when the user's first message arrives, whatever it says, invoke the board:next skill with "
     "the Skill tool before you answer or use any other tool. It reads the board and picks the case: tasks exist (show "
     "the list and propose one), no tasks (ask what to work on), or project not on the board (ask to add it and which "
-    "tasks go in). If the message is only a question, answer it too, in the same reply. "
+    "tasks go in). When the user describes several pieces of work, put all of them on the board before claiming the first. If the message is only a question, answer it too, in the same reply. "
     "File edits are blocked until this session holds a claimed, approved task."
 )
 CONTINUE = (
     "This session holds a board task. Keep it tracked: post progress with reply_to_board_thread at each milestone, end "
     "every commit with Task: <id>, and invoke the board:done skill as soon as the work is finished. You cannot end a "
-    "turn after working on it without either board:done or the helper's pause command. Work outside the task goes to "
-    "board:add."
+    "turn after working on it without either board:done or the helper's pause command. Any other work you "
+    "know about or are asked for goes on the board with board:add right away, all of it at once, not after this task."
 )
 
 

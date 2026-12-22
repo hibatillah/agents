@@ -24,29 +24,39 @@ Local helper, called "the helper" below (use this exact command; the variables a
 
 If the board tools are missing or not signed in, say that in one line and continue with the user's message. Do not guess what the board holds.
 
-**When the user already described the work**, skip the question in B and C. Match the request to a ready task, or create one with `/board:add`; in case C, ask before adding the project. The request is the user's pick, so claim that task. In case A, still mention the other ready tasks in one line.
+**When the user already described the work**, skip the question in B and C. In case C, ask before adding the project. Do section 2, then claim the first task: the request is the user's pick. In case A, still mention the other ready tasks in one line.
 
 **Proposing in case A:** a task held by this session comes first (offer to resume it), then tasks whose `needs` just completed, then oldest. Prefer areas where no other session holds a claim. List tasks waiting on the user separately. Claim nothing until the user picks.
 
-## 2. Choose where to work
+## 2. Put every known task on the board first
+
+Only this session knows what was said in it, so a task that is not on the board is lost when the session ends. Before claiming anything:
+
+1. List every piece of work you know is to be done: each item in the user's request, the agreed plan, and earlier messages, not only the one you start with.
+2. Match each to an existing board task. Create all the missing ones now, in one go, with `/board:add`.
+3. Show the user the resulting list in working order, then claim only the first.
+
+Never hold a task back to add when the current one is finished. When new work comes up later (the user adds something, a plan is agreed), add all of it at once before you continue.
+
+## 3. Choose where to work
 
 - If an active marker (lease in the future) exists for this same folder, create a worktree so the two sessions do not share a tree:
   `git worktree add ../<repo>-<short> -b task/<short> <current branch of the main folder>`, then `git config branch.task/<short>.parent <that branch>`. `<short>` is two or three words from the title, lowercase, hyphenated. Use absolute paths in that worktree for all work.
 - Otherwise work in the main tree on its current branch.
 
-## 3. Claim
+## 4. Claim
 
 1. `claim_board_task` with `taskId`, `lease: 3600`, `as: "claude"`. If it is refused, stop and tell the user why. Do not try another task.
-2. Write the marker with the helper (`write`): `phase: "claimed"`, `session_id`, `repo`, `channel`, `title`, `epoch`, `claim_token` (the returned `token`), `lease_until`, `worktree_path`, `branch`. The helper records `head_at_claim`.
+2. Write the marker with the helper (`write`): `phase: "claimed"`, `session_id`, `repo`, `channel`, `title`, `epoch`, `claim_token` (the returned `token`), `lease_until`, `worktree_path`, `branch`, and `other_tasks`: the ids of the other board tasks from section 2, or `[]` when this is the only one. The helper refuses a marker without `other_tasks`. It records `head_at_claim`.
 3. Reply on the task thread (`reply_to_board_thread`) with the machine name (`hostname`) and `${CLAUDE_SESSION_ID}`.
 
-## 4. Understand, then ask
+## 5. Understand, then ask
 
 Read the thread with `get_board_thread`. Write down what you understand the task to be and what you would do, and ask your open questions. Write in the language the user is using. Do not change any file yet.
 
-## 5. Start only on a clear go-ahead
+## 6. Start only on a clear go-ahead
 
-Any wording, in any language, that shows the user approves or wants to start counts. A direct request for this work is already a go-ahead when you have no open questions. If it is unclear, ask once. Until the phase is `working`, a hook blocks edits. On approval run the helper `phase <task_id> working`, then do the work. Commit with the `Task: <task_id>` trailer.
+Any wording, in any language, that shows the user approves or wants to start counts. A direct request for this work is already a go-ahead when you have no open questions, and a request for several tasks is a go-ahead for each of them. If it is unclear, ask once. Until the phase is `working`, a hook blocks edits. On approval run the helper `phase <task_id> working`, then do the work. Commit with the `Task: <task_id>` trailer.
 
 If the user cancels: `update_board_task_claim` with `action: "release"`, delete the marker, and remove the worktree if you created one and it is empty.
 

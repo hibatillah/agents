@@ -144,6 +144,11 @@ class UserPromptTests(HookCase):
         self.assertEqual(board_state.read_session(self.data, "s1")["skip"], "session")
 
 
+    def test_claimed_task_points_new_work_at_the_board(self):
+        self.save()
+        self.assertIn("board:add", self.submit("also do B and C")["hookSpecificOutput"]["additionalContext"])
+
+
 class PreToolUseTests(HookCase):
     def edit(self, path=None):
         payload = {"session_id": "s1", "cwd": str(self.repo), "tool_name": "Write", "tool_input": {"file_path": str(path or self.repo / "new" / "f.txt")}}
@@ -196,6 +201,18 @@ class PostToolUseTests(HookCase):
         post_tool_use.handle({"session_id": "s1"}, self.env, NOW)
         board_state.write_marker(self.data, {**board_state.read_marker(board_state.marker_path(self.data, "msg_1_1")), "lease_until": NOW + 4200, "reminded_at": 0})
         self.assertIsNotNone(post_tool_use.handle({"session_id": "s1"}, self.env, NOW + 3700))
+
+
+    def test_plan_reminder_once_per_turn(self):
+        payload = {"session_id": "s1", "cwd": str(self.repo), "tool_name": "TaskCreate"}
+        self.assertIn("board:add", post_tool_use.handle(payload, self.env, NOW)["hookSpecificOutput"]["additionalContext"])
+        self.assertIsNone(post_tool_use.handle(payload, self.env, NOW))
+        user_prompt_submit.handle({"session_id": "s1", "cwd": str(self.repo), "prompt": "x"}, self.env)
+        self.assertIsNotNone(post_tool_use.handle(payload, self.env, NOW))
+
+    def test_marker_needs_other_tasks(self):
+        with self.assertRaisesRegex(ValueError, "other_tasks"):
+            board_marker.run(["--data-dir", str(self.data), "write", "--json", '{"task_id": "msg_1_1"}'])
 
 
 class StopTests(HookCase):

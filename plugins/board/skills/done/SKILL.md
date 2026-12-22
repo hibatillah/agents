@@ -24,7 +24,7 @@ List the task's commits: `git log <parent>..HEAD` in `worktree_path`, where `<pa
 
 ## 4. Settle the task
 
-Completing is final, so agree the outcome with the user first, unless they already told you. Say what was done and recommend one:
+Completing is final, so agree the outcome with the user first, unless they already told you. When the user asked you to work through several tasks, complete each one you have verified and report it; ask only if something is uncertain. Say what was done and recommend one:
 
 | Outcome | Call |
 | --- | --- |
@@ -42,7 +42,9 @@ If `worktree_path` is a worktree created for this task and everything is committ
 
 ## 6. Follow-ups and next task
 
-Follow-up work you found goes to `/board:add`, not into this task. Then list ready tasks as in `/board:next` and end with one recommended task and a one-line reason, then up to two other ready titles. If none are ready, say so in one line. Claim nothing.
+Work you know of that is still missing from the board goes to `/board:add` now, all of it at once, not into this task.
+
+If the user asked for several tasks and some are left, claim the next one with `/board:next` and continue, without asking again. Otherwise list ready tasks as in `/board:next` and end with one recommended task and a one-line reason, then up to two other ready titles. If none are ready, say so in one line. Claim nothing.
 
 ## Merging (only when the user asks)
 

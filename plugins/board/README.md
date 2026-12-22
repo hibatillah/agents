@@ -20,18 +20,18 @@ Task tracking on Vercel Board for coding agents. The agent picks one task, claim
 
 | Command | What it does |
 | --- | --- |
-| `/board:next` | Runs at the start of every session. Shows open tasks and proposes one, asks what to work on when there are none, or asks to add the project when the board does not know it. Then claims the task for one hour and starts after your go-ahead. |
+| `/board:next` | Runs at the start of every session. Shows open tasks and proposes one, asks what to work on when there are none, or asks to add the project when the board does not know it. Puts every task it knows about on the board first, then claims one for one hour and starts after your go-ahead. |
 | `/board:done` | Runs when the work is finished. Asks you to confirm the outcome, then settles the task (complete, block for review or input, release with progress, or fail), checks `Task:` commit trailers, cleans up, and recommends the next task. |
-| `/board:add` | Creates a task with the right channel and labels. Your requests create directly; tasks the agent finds are proposed first. |
+| `/board:add` | Creates all known tasks at once, with the right channel and labels. Work you asked for is created directly; tasks the agent finds are proposed first. |
 
 ## Hooks
 
 | Event | Behavior |
 | --- | --- |
 | `SessionStart` | Injects the project, a cached board summary, held claims and unmerged task branches, and requires `board:next` as the first action. |
-| `UserPromptSubmit` | Repeats that requirement with each message until `board:next` has run, then stays silent. |
+| `UserPromptSubmit` | Repeats that requirement with each message until `board:next` has run. While a task is claimed, reminds the agent to add any newly asked work to the board. |
 | `PreToolUse` | Blocks file edits in the project until this session holds a claimed, approved, unexpired task. Files outside the repository and git-ignored files are not affected. |
-| `PostToolUse` | Records that work happened on the task. Once per lease, tells the agent to renew a claim with under 15 minutes left. |
+| `PostToolUse` | Records that work happened on the task. When the agent writes a plan or to-do list, tells it to put those tasks on the board. Once per lease, tells the agent to renew a claim with under 15 minutes left. |
 | `Stop` | Blocks the end of a turn that worked on a claimed task until the agent runs `board:done` or records a pause with a reason (at most 3 times per turn). Without a claim, reports changed files once so they can be recorded. |
 | `SessionEnd` | Releases this session's active claims. Markers stay; lease expiry is the fallback after a crash. |
 

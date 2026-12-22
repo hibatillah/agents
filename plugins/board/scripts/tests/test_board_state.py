@@ -86,7 +86,7 @@ class MarkerCliTests(unittest.TestCase):
     def test_roundtrip(self):
         with tempfile.TemporaryDirectory() as tmp:
             run = lambda *a: json.loads(board_marker.run(["--data-dir", tmp, *a]))
-            made = run("write", "--json", json.dumps({"task_id": "msg_9_0", "title": "T", "lease_until": 5000, "session_id": "s1"}))
+            made = run("write", "--json", json.dumps({"task_id": "msg_9_0", "title": "T", "lease_until": 5000, "session_id": "s1", "other_tasks": []}))
             self.assertEqual(made["phase"], "claimed")
             run("renew", "msg_9_0", "--lease-until", "9000")
             shown = run("show", "msg_9_0")

@@ -19,7 +19,7 @@
     ],
     "PostToolUse": [
       {
-        "matcher": "Edit|Write|Bash|NotebookEdit|Agent|Task|MultiEdit|Skill",
+        "matcher": "Edit|Write|Bash|NotebookEdit|Agent|Task|MultiEdit|Skill|ExitPlanMode|TaskCreate|TodoWrite",
         "hooks": [{ "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/post_tool_use.py\"" }]
       }
     ],
