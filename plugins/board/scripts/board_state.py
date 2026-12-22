@@ -102,6 +102,32 @@ def worktree_changed(marker):
     return bool(head and marker.get("head_at_claim") and head != marker["head_at_claim"])
 
 
+def _session_path(directory, session_id):
+    safe = re.sub(r"[^A-Za-z0-9_.-]", "_", str(session_id or "unknown"))
+    return Path(directory) / "sessions" / f"{safe}.json"
+
+
+def read_session(directory, session_id):
+    data = _read_json(_session_path(directory, session_id))
+    return data if isinstance(data, dict) else {}
+
+
+def update_session(directory, session_id, **fields):
+    """Merge fields into the per-session state file (baseline of the tree, one-time nudge flags)."""
+    data = read_session(directory, session_id)
+    data.update(fields)
+    _atomic_write(_session_path(directory, session_id), data)
+    return data
+
+
+def tree_fingerprint(cwd):
+    """Cheap identity of the working tree: HEAD plus the porcelain status. None outside a repo."""
+    head = head_commit(cwd)
+    if head is None:
+        return None
+    return f"{head}\n{_git(cwd, 'status', '--porcelain') or ''}"
+
+
 def cache_path(directory, repo):
     return Path(directory) / "cache" / (repo.replace("/", "-") + ".json")
 

@@ -1,6 +1,6 @@
 ---
 name: next
-description: Use when the user asks for work, wants the next task, or says to pick, claim or start a task from the Vercel Board for this repository.
+description: Use BEFORE the first file edit of any request to build, fix, change, refactor or document something in a repo with a Vercel Board, and whenever the user asks for the next task or to pick, claim or start one. Claims a ready task so work is tracked; skip only for questions and read-only help.
 ---
 
 # Pick and start the next board task
@@ -13,6 +13,7 @@ Read `${CLAUDE_PLUGIN_ROOT}/references/conventions.md` first. Claim nothing unti
 2. Save the summary with the helper `cache` command.
 3. Order: tasks that have `needs` and just became ready first, then oldest first. If the user named an area, keep only that channel. Prefer areas where no other session holds a claimed task. Leave out tasks waiting on the user.
 4. Show the list (title, area, id) and let the user pick. Do not pick for them.
+5. If the user already described the work, propose the matching ready task as your recommendation. If none matches, run `/board:add` for it first, then claim that task.
 
 ## 2. Choose where to work
 

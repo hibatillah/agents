@@ -28,9 +28,9 @@ Task tracking on Vercel Board for coding agents. The agent picks one task, claim
 
 | Event | Behavior |
 | --- | --- |
-| `SessionStart` | Injects the project, a cached board summary, held claims and unmerged task branches. Nudges toward `/board:next` only when this folder holds no active claim. |
+| `SessionStart` | Injects the project, a cached board summary, held claims, unmerged task branches and a standing tracking protocol (claim before the first edit, or keep tracking and run `board:done`). Records a baseline of the tree. |
 | `PostToolUse` | Once per lease, tells the agent to renew a claim with under 15 minutes left. |
-| `Stop` | Once per task, suggests wrapping up when the task folder changed since the claim. |
+| `Stop` | Blocks once when a claimed task changed without a progress post or `board:done`, and once when files changed with no claim at all (work was never tracked). |
 | `SessionEnd` | Releases this session's active claims. Markers stay; lease expiry is the fallback after a crash. |
 
 ## Conventions

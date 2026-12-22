@@ -1,6 +1,6 @@
 ---
 name: add
-description: Use when a new board task should be created, whether the user asks for one or you find work that is not part of the current task.
+description: Use when no ready board task matches a work request, when the user asks to add or track a task, when you find work outside the claimed task, and when finished work was never tracked. Creates the task with the right channel and labels.
 ---
 
 # Add a board task

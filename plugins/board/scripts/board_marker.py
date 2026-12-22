@@ -53,7 +53,14 @@ def run(argv):
     if args.command == "show":
         return json.dumps(board_state.read_marker(path))
     if args.command == "delete":
+        marker = board_state.read_marker(path)
         path.unlink(missing_ok=True)
+        if marker and marker.get("session_id") and marker.get("worktree_path"):
+            # Work after settling starts a fresh untracked-work baseline.
+            board_state.update_session(
+                directory, marker["session_id"],
+                baseline=board_state.tree_fingerprint(marker["worktree_path"]), untracked_reminded=False,
+            )
         return json.dumps({"deleted": args.task_id})
     if args.command in ("renew", "phase"):
         marker = board_state.read_marker(path)

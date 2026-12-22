@@ -4,6 +4,20 @@ import time
 import board_state as state
 
 
+PROTOCOL_UNCLAIMED = (
+    "BOARD TRACKING IS REQUIRED in this repo, and nothing in CLAUDE.md repeats it. This folder has no active claim. "
+    "When the user asks for work that will change files (feature, fix, refactor, docs, config), do this BEFORE the first edit: "
+    "invoke the board:next skill to match the request to a ready task and claim it, or board:add if no task fits, then claim. "
+    "Pure questions, reading and explaining need no task. Do not start editing and track later."
+)
+PROTOCOL_CLAIMED = (
+    "BOARD TRACKING IS REQUIRED in this repo. A task is claimed here, so keep tracking it: post progress with "
+    "reply_to_board_thread at each milestone (decision made, blocker hit, chunk finished), put Task: <id> on every commit, "
+    "renew the lease when told, and invoke the board:done skill when the work is finished, before ending the session. "
+    "Work that is not part of this task becomes a new task via board:add, not extra scope."
+)
+
+
 def _age(seconds):
     minutes = int(max(seconds, 0) // 60)
     if minutes < 60:
@@ -71,8 +85,10 @@ def handle(payload, env, now=None):
     lines.extend(_unmerged(cwd))
 
     toplevel = state.git_toplevel(cwd)
-    if not any(state.is_active(m, now) and state.same_path(m.get("worktree_path"), toplevel) for m in markers):
-        lines.append("If the user asks for work, use /board:next.")
+    if session_id and "baseline" not in state.read_session(directory, session_id):
+        state.update_session(directory, session_id, baseline=state.tree_fingerprint(cwd))
+    claimed = any(state.is_active(m, now) and state.same_path(m.get("worktree_path"), toplevel) for m in markers)
+    lines.append(PROTOCOL_CLAIMED if claimed else PROTOCOL_UNCLAIMED)
     return {"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": "\n".join(lines)}}
 
 

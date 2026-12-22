@@ -62,12 +62,14 @@ class SessionStartTests(HookCase):
         self.assertIn("widgets", text)
         self.assertIn("2 ready", text)
         self.assertIn("2h ago", text)
-        self.assertIn("/board:next", text)
+        self.assertIn("board:next", text)
+        self.assertIn("BEFORE the first edit", text)
 
     def test_no_nudge_with_active_marker_in_folder(self):
         self.save()
         text = self.run_hook()["hookSpecificOutput"]["additionalContext"]
-        self.assertNotIn("If the user asks for work", text)
+        self.assertNotIn("BEFORE the first edit", text)
+        self.assertIn("board:done", text)
         self.assertIn("msg_1_1", text)
 
     def test_other_repo_marker_ignored(self):
@@ -101,7 +103,7 @@ class SessionStartTests(HookCase):
 
     def test_no_skill_body_in_output(self):
         text = self.run_hook()["hookSpecificOutput"]["additionalContext"]
-        self.assertLess(len(text), 1500)
+        self.assertLess(len(text), 2000)
 
 
 class PostToolUseTests(HookCase):
@@ -133,8 +135,28 @@ class StopTests(HookCase):
         (self.repo / "new.txt").write_text("n")
         out = stop.handle({"session_id": "s1", "stop_hook_active": False}, self.env, NOW)
         self.assertEqual(out["decision"], "block")
-        self.assertIn("/board:done", out["reason"])
+        self.assertIn("board:done", out["reason"])
         self.assertIsNone(stop.handle({"session_id": "s1", "stop_hook_active": False}, self.env, NOW))
+
+    def test_blocks_untracked_work_once(self):
+        self.run_start()
+        (self.repo / "new.txt").write_text("n")
+        out = stop.handle({"session_id": "s1", "cwd": str(self.repo)}, self.env, NOW)
+        self.assertEqual(out["decision"], "block")
+        self.assertIn("board:add", out["reason"])
+        self.assertIsNone(stop.handle({"session_id": "s1", "cwd": str(self.repo)}, self.env, NOW))
+
+    def test_untracked_ignores_preexisting_changes(self):
+        (self.repo / "dirty.txt").write_text("d")
+        self.run_start()
+        self.assertIsNone(stop.handle({"session_id": "s1", "cwd": str(self.repo)}, self.env, NOW))
+
+    def test_untracked_silent_without_baseline(self):
+        (self.repo / "new.txt").write_text("n")
+        self.assertIsNone(stop.handle({"session_id": "s1", "cwd": str(self.repo)}, self.env, NOW))
+
+    def run_start(self):
+        session_start.handle({"cwd": str(self.repo), "session_id": "s1"}, self.env, NOW)
 
     def test_no_block_when_clean(self):
         self.save()

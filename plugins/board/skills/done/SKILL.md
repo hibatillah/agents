@@ -1,6 +1,6 @@
 ---
 name: done
-description: Use when the user says the claimed board task is finished, asks to wrap up, close or release it, or approves running /board:done.
+description: Use when the claimed board task looks finished, before you end a session that holds a claim, or when the user says to finish, wrap up, close, release or hand off the task. Settles the claim, checks Task trailers and recommends the next task.
 ---
 
 # Finish the claimed board task
