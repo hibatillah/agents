@@ -6,9 +6,20 @@
         "hooks": [{ "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/session_start.py\"" }]
       }
     ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [{ "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/user_prompt_submit.py\"" }]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|NotebookEdit|MultiEdit",
+        "hooks": [{ "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/pre_tool_use.py\"" }]
+      }
+    ],
     "PostToolUse": [
       {
-        "matcher": "Edit|Write|Bash|NotebookEdit|Agent|Task|MultiEdit",
+        "matcher": "Edit|Write|Bash|NotebookEdit|Agent|Task|MultiEdit|Skill",
         "hooks": [{ "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/post_tool_use.py\"" }]
       }
     ],

@@ -1,11 +1,14 @@
 ---
 name: done
-description: Use when the claimed board task looks finished, before you end a session that holds a claim, or when the user says to finish, wrap up, close, release or hand off the task. Settles the claim, checks Task trailers and recommends the next task.
+description: Use when work on a claimed board task is finished or ready for review, without waiting to be asked, or when the user says to finish, wrap up, close, release, hand off or drop the task.
 ---
 
 # Finish the claimed board task
 
 Read `${CLAUDE_PLUGIN_ROOT}/references/conventions.md` first.
+
+Local helper, called "the helper" below (use this exact command; the variables are not set in your shell):
+`python3 "${CLAUDE_PLUGIN_ROOT}/scripts/board_marker.py" --data-dir "${CLAUDE_PLUGIN_DATA}" <command>`. This session's id is `${CLAUDE_SESSION_ID}`.
 
 ## 1. Find the marker
 
@@ -21,14 +24,14 @@ List the task's commits: `git log <parent>..HEAD` in `worktree_path`, where `<pa
 
 ## 4. Settle the task
 
-Agree the outcome with the user, recommending one:
+Completing is final, so agree the outcome with the user first, unless they already told you. Say what was done and recommend one:
 
 | Outcome | Call |
 | --- | --- |
 | Done | `update_board_task_claim` `complete` with a one-sentence `result` |
 | Waits for the user's review | `block`, `kind: "awaiting_approval"`, `reason` |
 | Waits for an answer | `block`, `kind: "needs_input"`, `reason` |
-| Partial progress, someone else may continue | `reply_to_board_thread` with progress, then `release` |
+| Partial progress, stopping here | `reply_to_board_thread` with progress, then `release` |
 | Cannot be done | `fail` with `reason` |
 
 Always pass `epoch`, `token` and `as: "claude"`. Then delete the marker (helper `delete`), refresh the board read and save the cache (helper `cache`, include the done count).

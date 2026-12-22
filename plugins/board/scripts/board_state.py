@@ -21,7 +21,7 @@ def data_dir(env=None):
 
 def _atomic_write(path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
-    temp = path.with_name(path.name + ".tmp")
+    temp = path.with_name(f"{path.name}.{os.getpid()}.tmp")
     temp.write_text(json.dumps(data, indent=2), encoding="utf-8")
     os.replace(temp, path)
 
@@ -91,17 +91,6 @@ def head_commit(cwd):
     return _git(cwd, "rev-parse", "HEAD")
 
 
-def worktree_changed(marker):
-    """True when the task folder has uncommitted changes or HEAD moved since the claim."""
-    path = marker.get("worktree_path")
-    if not path or not Path(path).is_dir():
-        return False
-    if _git(path, "status", "--porcelain"):
-        return True
-    head = head_commit(path)
-    return bool(head and marker.get("head_at_claim") and head != marker["head_at_claim"])
-
-
 def _session_path(directory, session_id):
     safe = re.sub(r"[^A-Za-z0-9_.-]", "_", str(session_id or "unknown"))
     return Path(directory) / "sessions" / f"{safe}.json"
@@ -113,11 +102,27 @@ def read_session(directory, session_id):
 
 
 def update_session(directory, session_id, **fields):
-    """Merge fields into the per-session state file (baseline of the tree, one-time nudge flags)."""
+    """Merge fields into the per-session state file.
+
+    Fields: baseline (tree at start), ran_next, worked (tool use since the last pause), settling (board:done ran
+    this turn), stop_blocks (this turn), skip ("turn" or "session") and skip_reason.
+    """
     data = read_session(directory, session_id)
     data.update(fields)
     _atomic_write(_session_path(directory, session_id), data)
     return data
+
+
+def session_claim(directory, session_id):
+    """This session's unsettled claim, expired or not, or None. Settling deletes the marker."""
+    if not session_id:
+        return None
+    mine = [m for m in list_markers(directory) if m.get("session_id") == session_id and not m.get("released_at")]
+    return max(mine, key=lambda m: float(m.get("lease_until") or 0)) if mine else None
+
+
+def helper_command(directory, env):
+    return f'python3 "{env.get("CLAUDE_PLUGIN_ROOT")}/scripts/board_marker.py" --data-dir "{directory}"'
 
 
 def tree_fingerprint(cwd):

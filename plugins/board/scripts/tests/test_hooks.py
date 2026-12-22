@@ -10,7 +10,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import board_state  # noqa: E402
 import session_start  # noqa: E402
 import post_tool_use  # noqa: E402
+import pre_tool_use  # noqa: E402
 import stop  # noqa: E402
+import user_prompt_submit  # noqa: E402
+import board_marker  # noqa: E402
 import session_end  # noqa: E402
 from test_board_state import git, make_repo  # noqa: E402
 
@@ -21,7 +24,7 @@ def marker(**overrides):
     base = {
         "task_id": "msg_1_1", "title": "Fix thing", "channel": "widgets/api", "repo": "acme/widgets",
         "session_id": "s1", "phase": "working", "lease_until": NOW + 3000, "epoch": 1, "claim_token": "t",
-        "worktree_path": "", "branch": "main", "reminded_at": 0, "wrap_up_reminded": False,
+        "worktree_path": "", "branch": "main", "reminded_at": 0,
     }
     base.update(overrides)
     return base
@@ -62,13 +65,12 @@ class SessionStartTests(HookCase):
         self.assertIn("widgets", text)
         self.assertIn("2 ready", text)
         self.assertIn("2h ago", text)
-        self.assertIn("board:next", text)
-        self.assertIn("BEFORE the first edit", text)
+        self.assertIn("REQUIRED FIRST ACTION", text)
 
     def test_no_nudge_with_active_marker_in_folder(self):
         self.save()
         text = self.run_hook()["hookSpecificOutput"]["additionalContext"]
-        self.assertNotIn("BEFORE the first edit", text)
+        self.assertNotIn("REQUIRED FIRST ACTION", text)
         self.assertIn("board:done", text)
         self.assertIn("msg_1_1", text)
 
@@ -106,6 +108,73 @@ class SessionStartTests(HookCase):
         self.assertLess(len(text), 2000)
 
 
+    def test_git_repo_without_remote_still_starts_with_next(self):
+        fresh = self.root / "fresh"
+        fresh.mkdir()
+        make_repo(fresh)
+        text = self.run_hook(fresh)["hookSpecificOutput"]["additionalContext"]
+        self.assertIn("no origin remote", text)
+        self.assertIn("board:next", text)
+
+    def test_not_repeated_after_next_ran(self):
+        board_state.update_session(self.data, "s1", ran_next=True)
+        self.assertNotIn("REQUIRED FIRST ACTION", self.run_hook()["hookSpecificOutput"]["additionalContext"])
+
+
+class UserPromptTests(HookCase):
+    def submit(self, prompt="hi"):
+        return user_prompt_submit.handle({"session_id": "s1", "cwd": str(self.repo), "prompt": prompt}, self.env)
+
+    def test_reminds_until_next_ran(self):
+        self.assertIsNotNone(self.submit())
+        self.assertIsNotNone(self.submit())
+        post_tool_use.handle({"session_id": "s1", "tool_name": "Skill", "tool_input": {"skill": "board:next"}}, self.env, NOW)
+        self.assertIsNone(self.submit())
+
+    def test_typed_command_counts(self):
+        self.assertIsNone(self.submit("/board:next"))
+        self.assertIsNone(self.submit())
+
+    def test_turn_skip_expires_but_session_skip_stays(self):
+        board_state.update_session(self.data, "s1", ran_next=True, skip="turn")
+        self.submit()
+        self.assertIsNone(board_state.read_session(self.data, "s1")["skip"])
+        board_state.update_session(self.data, "s1", skip="session")
+        self.submit()
+        self.assertEqual(board_state.read_session(self.data, "s1")["skip"], "session")
+
+
+class PreToolUseTests(HookCase):
+    def edit(self, path=None):
+        payload = {"session_id": "s1", "cwd": str(self.repo), "tool_name": "Write", "tool_input": {"file_path": str(path or self.repo / "new" / "f.txt")}}
+        out = pre_tool_use.handle(payload, self.env, NOW)
+        return out and out["hookSpecificOutput"]["permissionDecisionReason"]
+
+    def test_denied_without_claim(self):
+        self.assertIn("board:next", self.edit())
+
+    def test_other_sessions_claim_does_not_count(self):
+        self.save(session_id="other")
+        self.assertIn("No board task", self.edit())
+
+    def test_needs_approval_and_live_lease(self):
+        self.save(phase="claimed")
+        self.assertIn("not approved", self.edit())
+        self.save(lease_until=NOW - 1)
+        self.assertIn("expired", self.edit())
+        self.save()
+        self.assertIsNone(self.edit())
+
+    def test_outside_repo_and_ignored_files_allowed(self):
+        self.assertIsNone(self.edit(self.root / "notes.md"))
+        (self.repo / ".gitignore").write_text("tmp/\n")
+        self.assertIsNone(self.edit(self.repo / "tmp" / "x.txt"))
+
+    def test_skip_allows_edit(self):
+        board_marker.run(["--data-dir", str(self.data), "skip", "--session-id", "s1", "--reason", "typo"])
+        self.assertIsNone(self.edit())
+
+
 class PostToolUseTests(HookCase):
     def test_reminds_under_15_minutes_once(self):
         self.save(lease_until=NOW + 600)
@@ -130,47 +199,76 @@ class PostToolUseTests(HookCase):
 
 
 class StopTests(HookCase):
-    def test_blocks_once_when_worktree_changed(self):
-        self.save()
-        (self.repo / "new.txt").write_text("n")
-        out = stop.handle({"session_id": "s1", "stop_hook_active": False}, self.env, NOW)
-        self.assertEqual(out["decision"], "block")
-        self.assertIn("board:done", out["reason"])
-        self.assertIsNone(stop.handle({"session_id": "s1", "stop_hook_active": False}, self.env, NOW))
+    def tool(self, name="Edit", **tool_input):
+        post_tool_use.handle({"session_id": "s1", "tool_name": name, "tool_input": tool_input}, self.env, NOW)
 
-    def test_blocks_untracked_work_once(self):
-        self.run_start()
-        (self.repo / "new.txt").write_text("n")
-        out = stop.handle({"session_id": "s1", "cwd": str(self.repo)}, self.env, NOW)
-        self.assertEqual(out["decision"], "block")
-        self.assertIn("board:add", out["reason"])
-        self.assertIsNone(stop.handle({"session_id": "s1", "cwd": str(self.repo)}, self.env, NOW))
+    def stop(self, **extra):
+        return stop.handle({"session_id": "s1", "cwd": str(self.repo), **extra}, self.env)
 
-    def test_untracked_ignores_preexisting_changes(self):
-        (self.repo / "dirty.txt").write_text("d")
-        self.run_start()
-        self.assertIsNone(stop.handle({"session_id": "s1", "cwd": str(self.repo)}, self.env, NOW))
+    def helper(self, *args):
+        board_marker.run(["--data-dir", str(self.data), *args])
 
-    def test_untracked_silent_without_baseline(self):
-        (self.repo / "new.txt").write_text("n")
-        self.assertIsNone(stop.handle({"session_id": "s1", "cwd": str(self.repo)}, self.env, NOW))
-
-    def run_start(self):
+    def start(self):
         session_start.handle({"cwd": str(self.repo), "session_id": "s1"}, self.env, NOW)
 
-    def test_no_block_when_clean(self):
+    def test_worked_task_blocks_until_limit(self):
         self.save()
-        self.assertIsNone(stop.handle({"session_id": "s1"}, self.env, NOW))
+        self.tool()
+        for _ in range(stop.MAX_BLOCKS):
+            out = self.stop(stop_hook_active=True)
+            self.assertEqual(out["decision"], "block")
+            self.assertIn("board:done", out["reason"])
+        self.assertNotIn("decision", self.stop())
 
-    def test_no_block_when_stop_hook_active(self):
+    def test_done_lets_the_turn_end_until_next_prompt(self):
         self.save()
-        (self.repo / "new.txt").write_text("n")
-        self.assertIsNone(stop.handle({"session_id": "s1", "stop_hook_active": True}, self.env, NOW))
+        self.tool()
+        self.tool("Skill", skill="board:done")
+        self.tool("Bash", command="git log")
+        self.assertIsNone(self.stop())
+        user_prompt_submit.handle({"session_id": "s1", "cwd": str(self.repo), "prompt": "also fix B"}, self.env)
+        self.assertEqual(self.stop()["decision"], "block")
 
-    def test_no_block_without_active_marker(self):
+    def test_pause_lets_the_turn_end_until_more_work(self):
+        self.save()
+        self.tool()
+        self.helper("pause", "msg_1_1", "--reason", "waiting for an answer")
+        self.tool("Bash", command="python3 board_marker.py pause msg_1_1")
+        self.assertIsNone(self.stop())
+        self.tool()
+        self.assertEqual(self.stop()["decision"], "block")
+
+    def test_silent_before_approval_and_without_work(self):
+        self.save(phase="claimed")
+        self.tool("Bash", command="ls")
+        self.assertIsNone(self.stop())
+        self.save()
+        self.assertIsNone(self.stop())
+
+    def test_expired_claim_still_must_settle(self):
         self.save(lease_until=NOW - 1)
+        self.tool()
+        self.assertEqual(self.stop()["decision"], "block")
+
+    def test_silent_while_background_work_runs(self):
+        self.save()
+        self.tool()
+        self.assertIsNone(self.stop(background_tasks=[{"id": "x"}]))
+
+    def test_settled_task_is_not_reported_as_untracked(self):
+        self.start()
+        self.save()
         (self.repo / "new.txt").write_text("n")
-        self.assertIsNone(stop.handle({"session_id": "s1"}, self.env, NOW))
+        self.helper("delete", "msg_1_1")
+        self.assertIsNone(self.stop())
+
+    def test_untracked_change_reported_once(self):
+        (self.repo / "dirty.txt").write_text("d")
+        self.start()
+        self.assertIsNone(self.stop())
+        (self.repo / "new.txt").write_text("n")
+        self.assertIn("board:add", self.stop()["reason"])
+        self.assertIsNone(self.stop())
 
 
 class SessionEndTests(HookCase):

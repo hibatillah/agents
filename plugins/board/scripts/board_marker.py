@@ -1,6 +1,6 @@
 """Command line helper the board skills call so the agent never edits marker JSON by hand.
 
-Usage: board_marker.py [--data-dir DIR] write|renew|phase|show|delete|cache ...
+Usage: board_marker.py [--data-dir DIR] write|renew|phase|pause|skip|show|delete|cache ...
 Prints one JSON line.
 """
 import argparse
@@ -26,6 +26,13 @@ def run(argv):
     phase = commands.add_parser("phase")
     phase.add_argument("task_id")
     phase.add_argument("value", choices=["claimed", "working"])
+    pause = commands.add_parser("pause", help="end the turn with the task unfinished")
+    pause.add_argument("task_id")
+    pause.add_argument("--reason", required=True)
+    skip = commands.add_parser("skip", help="allow edits without a claim, for this turn unless --whole-session")
+    skip.add_argument("--session-id", required=True)
+    skip.add_argument("--reason", required=True)
+    skip.add_argument("--whole-session", action="store_true")
     show = commands.add_parser("show")
     show.add_argument("task_id")
     delete = commands.add_parser("delete")
@@ -43,11 +50,18 @@ def run(argv):
         marker.setdefault("claimed_at", now)
         marker.setdefault("phase", "claimed")
         marker.setdefault("reminded_at", 0)
-        marker.setdefault("wrap_up_reminded", False)
         if "head_at_claim" not in marker and marker.get("worktree_path"):
             marker["head_at_claim"] = board_state.head_commit(marker["worktree_path"])
         board_state.write_marker(directory, marker)
+        if marker.get("session_id"):
+            board_state.update_session(
+                directory, marker["session_id"], ran_next=True, worked=False, settling=False, skip=None,
+            )
         return json.dumps(marker)
+    if args.command == "skip":
+        scope = "session" if args.whole_session else "turn"
+        board_state.update_session(directory, args.session_id, skip=scope, skip_reason=args.reason)
+        return json.dumps({"skip": scope, "reason": args.reason})
 
     path = board_state.marker_path(directory, getattr(args, "task_id", "") or "x")
     if args.command == "show":
@@ -59,10 +73,10 @@ def run(argv):
             # Work after settling starts a fresh untracked-work baseline.
             board_state.update_session(
                 directory, marker["session_id"],
-                baseline=board_state.tree_fingerprint(marker["worktree_path"]), untracked_reminded=False,
+                baseline=board_state.tree_fingerprint(marker["worktree_path"]), worked=False, settling=False,
             )
         return json.dumps({"deleted": args.task_id})
-    if args.command in ("renew", "phase"):
+    if args.command in ("renew", "phase", "pause"):
         marker = board_state.read_marker(path)
         if marker is None:
             return json.dumps({"error": "no marker", "task_id": args.task_id})
@@ -73,6 +87,10 @@ def run(argv):
                 marker["epoch"] = args.epoch
             if args.token:
                 marker["claim_token"] = args.token
+        elif args.command == "pause":
+            marker["paused_reason"] = args.reason
+            if marker.get("session_id"):
+                board_state.update_session(directory, marker["session_id"], worked=False)
         else:
             marker["phase"] = args.value
         board_state.write_marker(directory, marker)

@@ -31,21 +31,19 @@ Shared by `/board:next`, `/board:done` and `/board:add`. Read once per session.
 
 ## Local state helper
 
-State lives under `${CLAUDE_PLUGIN_DATA}`. Never edit marker files by hand; call the helper:
-
-```
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/board_marker.py" --data-dir "${CLAUDE_PLUGIN_DATA}" <command>
-```
+Never edit marker files by hand. Call the helper with the exact command printed near the top of the board skill you invoked: its plugin and data paths are filled in there, and they are not set as variables in your shell.
 
 | Command | Use |
 | --- | --- |
 | `write --json '{...}'` | Create the marker for a claimed task |
 | `renew <task_id> --lease-until <epoch seconds> [--epoch N --token T]` | After a renew or re-claim |
 | `phase <task_id> working` | When the user approves the start |
+| `pause <task_id> --reason "..."` | When a turn ends with the task unfinished |
+| `skip --session-id ID --reason "..." [--whole-session]` | Allow edits without a claim: a tiny edit, or a board that cannot be reached. Lasts one turn. `--whole-session` only when the user says not to track the session |
 | `show <task_id>` / `delete <task_id>` | Read or remove a marker |
 | `cache --repo owner/name --json '{...}'` | Save the board summary |
 
-Marker fields: `task_id, channel, title, claim_token, epoch, claimed_at, lease_until, phase, session_id, repo, worktree_path, branch, reminded_at, wrap_up_reminded`. `lease_until` is epoch seconds (now + 3600). `session_id` is `${CLAUDE_SESSION_ID}`.
+Marker fields: `task_id, channel, title, claim_token, epoch, claimed_at, lease_until, phase, session_id, repo, worktree_path, branch, reminded_at, paused_reason`. `lease_until` is epoch seconds (now + 3600). `session_id` is the id printed next to the helper command.
 
 Cache JSON: `{"counts":{"ready":N,"held":N,"needs_you":N,"done":N},"ready":[{"title":"...","id":"..."}],"needs_you":[{"title":"...","id":"..."}]}` with at most 5 ready entries. Write it after any board read.
 

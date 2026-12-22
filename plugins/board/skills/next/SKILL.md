@@ -1,19 +1,32 @@
 ---
 name: next
-description: Use BEFORE the first file edit of any request to build, fix, change, refactor or document something in a repo with a Vercel Board, and whenever the user asks for the next task or to pick, claim or start one. Claims a ready task so work is tracked; skip only for questions and read-only help.
+description: Use when a session starts in a git repository, before anything else, and before the first file edit of any request to build, fix, change, refactor or document something. Also when the user wants the next task or says to pick, claim, start or resume one.
 ---
 
-# Pick and start the next board task
+# Read the board and start a task
 
-Read `${CLAUDE_PLUGIN_ROOT}/references/conventions.md` first. Claim nothing until the user has picked a task.
+Read `${CLAUDE_PLUGIN_ROOT}/references/conventions.md` first. Run this at the start of every session, even when the first message is a question: answer the question too, in the same reply.
 
-## 1. List ready tasks
+Local helper, called "the helper" below (use this exact command; the variables are not set in your shell):
+`python3 "${CLAUDE_PLUGIN_ROOT}/scripts/board_marker.py" --data-dir "${CLAUDE_PLUGIN_DATA}" <command>`. This session's id is `${CLAUDE_SESSION_ID}`.
 
-1. Call `list_board_tasks` with `state: "ready"`, `channel: "<project>/"` and `label: ["repo=<owner/name>"]`. Also read `claimed` and `blocked` tasks for the cache counts.
-2. Save the summary with the helper `cache` command.
-3. Order: tasks that have `needs` and just became ready first, then oldest first. If the user named an area, keep only that channel. Prefer areas where no other session holds a claimed task. Leave out tasks waiting on the user.
-4. Show the list (title, area, id) and let the user pick. Do not pick for them.
-5. If the user already described the work, propose the matching ready task as your recommendation. If none matches, run `/board:add` for it first, then claim that task.
+## 1. Read the board and pick the case
+
+1. If the repository has no `origin` remote, go to case C.
+2. Call `list_board_tasks` with `state: "open"`, `channel: "<project>/"` and `label: ["repo=<owner/name>"]`, then again with `channel: "<project>"`. Save the summary with the helper `cache` command.
+3. If both are empty, call `list_board_channels` with `prefix: "<project>"`. A channel named exactly `<project>` or starting with `<project>/` means the project exists.
+
+| Case | What to do |
+| --- | --- |
+| **A. Open tasks exist** | Show the list (title, area, state, id) and propose one with a one-line reason. |
+| **B. Project exists, no open tasks** | Say the board is clear and ask what to work on. |
+| **C. Project not on the board** | Say so. Ask whether to add it as `<project>` and which tasks should go in first. With no remote, ask for one first, since the project name comes from it. |
+
+If the board tools are missing or not signed in, say that in one line and continue with the user's message. Do not guess what the board holds.
+
+**When the user already described the work**, skip the question in B and C. Match the request to a ready task, or create one with `/board:add`; in case C, ask before adding the project. The request is the user's pick, so claim that task. In case A, still mention the other ready tasks in one line.
+
+**Proposing in case A:** a task held by this session comes first (offer to resume it), then tasks whose `needs` just completed, then oldest. Prefer areas where no other session holds a claim. List tasks waiting on the user separately. Claim nothing until the user picks.
 
 ## 2. Choose where to work
 
@@ -33,7 +46,7 @@ Read the thread with `get_board_thread`. Write down what you understand the task
 
 ## 5. Start only on a clear go-ahead
 
-Any wording, in any language, that shows the user approves or wants to start counts. If it is unclear, ask once. On approval run the helper `phase <task_id> working`, then do the work. Commit with the `Task: <task_id>` trailer.
+Any wording, in any language, that shows the user approves or wants to start counts. A direct request for this work is already a go-ahead when you have no open questions. If it is unclear, ask once. Until the phase is `working`, a hook blocks edits. On approval run the helper `phase <task_id> working`, then do the work. Commit with the `Task: <task_id>` trailer.
 
 If the user cancels: `update_board_task_claim` with `action: "release"`, delete the marker, and remove the worktree if you created one and it is empty.
 
@@ -43,4 +56,6 @@ A claim lasts one hour. When a hook reports that the lease is nearly up, call `u
 
 ## When the work looks finished
 
-Ask the user, in their language, whether the task is finished and whether to run `/board:done`. Run it only after they say yes.
+Run `/board:done` yourself, without asking whether to run it. It asks the user to confirm the outcome.
+
+If a turn ends with the task unfinished, post progress with `reply_to_board_thread` and run the helper `pause <task_id> --reason "<what is left>"`. A hook blocks the end of a turn that worked on the task and did neither.

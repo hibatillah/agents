@@ -4,17 +4,18 @@ import time
 import board_state as state
 
 
-PROTOCOL_UNCLAIMED = (
-    "BOARD TRACKING IS REQUIRED in this repo, and nothing in CLAUDE.md repeats it. This folder has no active claim. "
-    "When the user asks for work that will change files (feature, fix, refactor, docs, config), do this BEFORE the first edit: "
-    "invoke the board:next skill to match the request to a ready task and claim it, or board:add if no task fits, then claim. "
-    "Pure questions, reading and explaining need no task. Do not start editing and track later."
+START = (
+    "REQUIRED FIRST ACTION: when the user's first message arrives, whatever it says, invoke the board:next skill with "
+    "the Skill tool before you answer or use any other tool. It reads the board and picks the case: tasks exist (show "
+    "the list and propose one), no tasks (ask what to work on), or project not on the board (ask to add it and which "
+    "tasks go in). If the message is only a question, answer it too, in the same reply. "
+    "File edits are blocked until this session holds a claimed, approved task."
 )
-PROTOCOL_CLAIMED = (
-    "BOARD TRACKING IS REQUIRED in this repo. A task is claimed here, so keep tracking it: post progress with "
-    "reply_to_board_thread at each milestone (decision made, blocker hit, chunk finished), put Task: <id> on every commit, "
-    "renew the lease when told, and invoke the board:done skill when the work is finished, before ending the session. "
-    "Work that is not part of this task becomes a new task via board:add, not extra scope."
+CONTINUE = (
+    "This session holds a board task. Keep it tracked: post progress with reply_to_board_thread at each milestone, end "
+    "every commit with Task: <id>, and invoke the board:done skill as soon as the work is finished. You cannot end a "
+    "turn after working on it without either board:done or the helper's pause command. Work outside the task goes to "
+    "board:add."
 )
 
 
@@ -61,7 +62,9 @@ def handle(payload, env, now=None):
     cwd = payload.get("cwd") or "."
     repo = state.repo_name(cwd)
     if not repo:
-        return None
+        if not state.git_toplevel(cwd):
+            return None
+        return _context(["This git repository has no origin remote, so it has no board project yet.", START])
     lines = [f"Board project: {state.project_name(cwd)} (repo {repo})."]
     directory = state.data_dir(env)
     cache = state.read_cache(directory, repo)
@@ -84,11 +87,17 @@ def handle(payload, env, now=None):
         lines.append("Offer to resume the held task in its work folder.")
     lines.extend(_unmerged(cwd))
 
-    toplevel = state.git_toplevel(cwd)
-    if session_id and "baseline" not in state.read_session(directory, session_id):
+    session = state.read_session(directory, session_id)
+    if session_id and "baseline" not in session:
         state.update_session(directory, session_id, baseline=state.tree_fingerprint(cwd))
-    claimed = any(state.is_active(m, now) and state.same_path(m.get("worktree_path"), toplevel) for m in markers)
-    lines.append(PROTOCOL_CLAIMED if claimed else PROTOCOL_UNCLAIMED)
+    if state.session_claim(directory, session_id):
+        lines.append(CONTINUE)
+    elif not session.get("ran_next"):
+        lines.append(START)
+    return _context(lines)
+
+
+def _context(lines):
     return {"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": "\n".join(lines)}}
 
 

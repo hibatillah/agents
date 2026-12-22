@@ -70,22 +70,6 @@ class StateTests(unittest.TestCase):
         make_repo(repo)
         self.assertIsNone(board_state.repo_name(repo))
 
-    def test_worktree_changed_on_dirty_and_new_commit(self):
-        repo = self.root / "r"
-        repo.mkdir()
-        make_repo(repo)
-        head = board_state.head_commit(repo)
-        marker = {"worktree_path": str(repo), "head_at_claim": head}
-        self.assertFalse(board_state.worktree_changed(marker))
-        (repo / "b.txt").write_text("b")
-        self.assertTrue(board_state.worktree_changed(marker))
-        git(repo, "add", ".")
-        git(repo, "commit", "-q", "-m", "b")
-        self.assertTrue(board_state.worktree_changed(marker))
-
-    def test_worktree_changed_false_when_path_missing(self):
-        self.assertFalse(board_state.worktree_changed({"worktree_path": str(self.root / "gone"), "head_at_claim": "x"}))
-
     def test_cache_roundtrip_uses_repo_file_name(self):
         board_state.write_cache(self.root, "acme/widgets", {"counts": {"ready": 2}})
         self.assertTrue((self.root / "cache" / "acme-widgets.json").exists())
@@ -104,7 +88,6 @@ class MarkerCliTests(unittest.TestCase):
             run = lambda *a: json.loads(board_marker.run(["--data-dir", tmp, *a]))
             made = run("write", "--json", json.dumps({"task_id": "msg_9_0", "title": "T", "lease_until": 5000, "session_id": "s1"}))
             self.assertEqual(made["phase"], "claimed")
-            self.assertFalse(made["wrap_up_reminded"])
             run("renew", "msg_9_0", "--lease-until", "9000")
             shown = run("show", "msg_9_0")
             self.assertEqual(shown["lease_until"], 9000)
