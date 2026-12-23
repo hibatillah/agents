@@ -17,11 +17,22 @@ Local helper, called "the helper" below (use this exact command; the variables a
 
 ## Add all of them at once
 
-Create every task you know about in one go, before working on any. One task per piece of work that would be its own commit; the steps inside a task stay in your own to-do list. Create them in working order, so the oldest is the first to do. When the detail exists only in this conversation (decisions, constraints, file names), put it in a reply on that task's thread, so another session can do the task without this one.
+Create every task you know about in one go, before working on any. One task per result that can be finished and reviewed on its own; the steps inside a task stay in your own to-do list. Create them in working order, so the oldest is the first to do. When the detail exists only in this conversation (decisions, constraints, file names), put it in a reply on that task's thread, so another session can do the task without this one.
 
-## Create only when
+## What is big enough
 
-At least one holds: it would be its own commit; it needs more than one session; it needs someone else's decision. A smaller edit the user asked for needs no task: just do it.
+Judge each item in the request on its own, by what it changes, not by how many lines it takes or whether it gets its own commit.
+
+| Task | No task: just do it |
+| --- | --- |
+| Behavior changes: a feature, a bug fix, a new rule in a calculation | Wording, a label, a color, spacing |
+| Structure changes: a migration, a new dependency, a refactor that needs review | A mechanical rename, formatting, a comment, a short note in the docs |
+| It needs a decision, or more than one session | Several of these small edits together |
+
+- **Mixed request:** create tasks for the big items only. Do the small ones directly, before you claim the first task. A small edit does not become a task because it stands next to a big one.
+- **Splitting:** parts that make no sense without each other are one task (a form and its validation). Split where one part can ship without the other.
+- **In doubt:** if the user would look for it on the board later, create it.
+- The user asks to track something small: create it.
 
 ## Create
 

@@ -6,12 +6,13 @@ const REMINDER =
   "answer this message or use any other tool.";
 const NEW_WORK =
   "A board task is claimed. If this message asks for work beyond that task, create a board task for every such item " +
-  "with the board:add skill before you continue.";
+  "that is big enough with the board:add skill before you continue. Small edits, such as wording or a color, need no " +
+  "task: just do them.";
 const UNCLAIMED =
   "No board task is claimed. If this message approves or asks for work that is on the board, in any wording (\"yes\", " +
   "\"continue\", \"do all of them\"), claiming is the first step, before you read code or change files: take the first task, " +
   state.CLAIM_FIRST +
-  " If it asks for work that is not on the board, add it with board:add first. If it asks for no work, ignore this.";
+  " If it asks for work that is big enough for a task and not on the board, add it with board:add first. If it asks for no work, ignore this.";
 
 export function handle(payload, env) {
   const sessionId = payload.session_id;

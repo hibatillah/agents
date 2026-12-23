@@ -5,9 +5,9 @@ const WARN_SECONDS = 15 * 60;
 // Not ExitPlanMode: naming it in a matcher turns off the /plan sidebar.
 const PLAN_TOOLS = new Set(["TaskCreate", "TodoWrite"]);
 const PLAN =
-  "You just wrote down planned work. Your own list disappears with this session. Every item that would be its own commit " +
-  "must be on the board before you work on any of them: create all the missing ones now with the board:add skill. Steps " +
-  "inside one task stay in your list.";
+  "You just wrote down planned work. Your own list disappears with this session. Every item that is big enough for " +
+  "a task must be on the board before you work on any of them: create all the missing ones now with the board:add skill. " +
+  "Small edits and steps inside one task stay in your list.";
 const SHELL_TOOLS = new Set(["Bash", "PowerShell"]);
 const SKILL_FIELDS = new Map([
   ["board:next", "ran_next"],

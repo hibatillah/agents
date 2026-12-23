@@ -48,7 +48,7 @@ function number(value, name) {
 function write(directory, marker, now) {
   if (!Array.isArray(marker.other_tasks)) {
     throw new Error(
-      "other_tasks is missing. First create a board task (board:add) for every other piece of work you know " +
+      "other_tasks is missing. First create a board task (board:add) for every other big enough piece of work you know " +
         "about from this conversation, then pass their ids here, or [] when this task is the only one.",
     );
   }

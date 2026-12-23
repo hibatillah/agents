@@ -32,7 +32,7 @@ If the board tools are missing or not signed in, say that in one line, tell the 
 
 Only this session knows what was said in it, so a task that is not on the board is lost when the session ends. Before claiming anything:
 
-1. List every piece of work you know is to be done: each item in the user's request, the agreed plan, and earlier messages, not only the one you start with.
+1. List every piece of work you know is to be done and that is big enough for a task (see `/board:add`; small edits are done directly, without one): each item in the user's request, the agreed plan, and earlier messages, not only the one you start with.
 2. Match each to an existing board task. Create all the missing ones now, in one go, with `/board:add`.
 3. Show the user the resulting list in working order, then claim only the first.
 
