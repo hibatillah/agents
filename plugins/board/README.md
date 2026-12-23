@@ -1,6 +1,6 @@
 # board
 
-Task tracking on Vercel Board for coding agents. The agent picks one task, claims it, asks before it starts, and finishes it cleanly. Hooks make sure the board is read first, block untracked edits, keep the claim alive and hand it back when the session ends.
+Task tracking on Vercel Board for coding agents. The agent picks one task, claims it, asks before it starts, and finishes it cleanly. Hooks make sure the board is read first, warn about untracked edits, keep the claim alive and hand it back when the session ends.
 
 ## Install
 
@@ -12,9 +12,9 @@ Task tracking on Vercel Board for coding agents. The agent picks one task, claim
 ## Requirements
 
 - The Vercel MCP server (`https://mcp.vercel.com`), which `board` declares in its own `.mcp.json` so the connector shows on the plugin's Connectors tab. It must be signed in; the skills call the board tools as the agent profile `claude`.
-- Vercel CLI logged in. The `SessionEnd` hook releases claims with `vercel board tasks release`, since hooks cannot call MCP.
-- Python 3 on `PATH` as `python3` (standard library only).
+- Node.js 20 or later on `PATH` as `node`. The hooks are plain `.mjs` files with no packages to install.
 - A git repository with an `origin` remote. The project name and the `repo=owner/name` label come from it.
+- Optional: the Vercel CLI, logged in. With it, the `SessionEnd` hook releases claims right away. Without it, a claim lapses when its lease ends, after one hour at most.
 
 ## Commands
 
@@ -30,10 +30,10 @@ Task tracking on Vercel Board for coding agents. The agent picks one task, claim
 | --- | --- |
 | `SessionStart` | Injects the project, a cached board summary, held claims and unmerged task branches, and requires `board:next` as the first action. |
 | `UserPromptSubmit` | Repeats that requirement with each message until `board:next` has run. While a task is claimed, reminds the agent to add any newly asked work to the board. |
-| `PreToolUse` | Blocks file edits in the project until this session holds a claimed, approved, unexpired task. Files outside the repository and git-ignored files are not affected. |
-| `PostToolUse` | Records that work happened on the task. When the agent writes a plan or to-do list, tells it to put those tasks on the board. Once per lease, tells the agent to renew a claim with under 15 minutes left. |
-| `Stop` | Blocks the end of a turn that worked on a claimed task until the agent runs `board:done` or records a pause with a reason (at most 3 times per turn). Without a claim, reports changed files once so they can be recorded. |
-| `SessionEnd` | Releases this session's active claims. Markers stay; lease expiry is the fallback after a crash. |
+| `PreToolUse` | Warns the agent when it edits the project without a claimed, approved, unexpired task, so it can tell you. Once per situation. It never blocks an edit. |
+| `PostToolUse` | Records that work happened on the task. When the agent writes a to-do list, tells it to put those tasks on the board. Once per lease, tells the agent to renew a claim with under 15 minutes left. |
+| `Stop` | Blocks the end of a turn that worked on a claimed task until the agent runs `board:done` or records a pause with a reason (at most 3 times per turn). Without a claim it blocks nothing; it shows you one notice if files changed and the agent was not warned. |
+| `SessionEnd` | Releases this session's active claims when the Vercel CLI is there. Markers stay; lease expiry is the fallback, also after a crash. |
 
 ## Conventions
 
@@ -44,9 +44,9 @@ Task tracking on Vercel Board for coding agents. The agent picks one task, claim
 
 ## Limits
 
-- A hook cannot run a skill. It can add instructions, block a tool call, or block the end of a turn.
-- The edit block covers the file tools, not files written by shell commands. The `Stop` hook catches those afterwards.
-- To leave a session untracked, say so. The agent then runs the helper `skip --whole-session`.
+- A hook cannot run a skill. It can add instructions or block an action.
+- The edit warning covers the file tools, not files written by shell commands. The `Stop` notice covers those.
+- To leave a session untracked, say so. The agent then runs the helper `skip`.
 - With many skills installed, Claude Code drops descriptions from the skill listing to fit its budget, least used first. The hooks name the skills directly, so they do not depend on it. Raising `skillListingBudgetFraction` keeps more descriptions.
 
 Full design: [`docs/board-plugin-spec.md`](../../docs/board-plugin-spec.md).
@@ -54,5 +54,5 @@ Full design: [`docs/board-plugin-spec.md`](../../docs/board-plugin-spec.md).
 ## Development
 
 ```bash
-uv run python -m unittest discover plugins/board/scripts/tests
+node --test plugins/board/scripts/tests/*.test.mjs
 ```

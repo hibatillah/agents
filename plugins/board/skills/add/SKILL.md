@@ -8,7 +8,7 @@ description: Use when work the user asked for has no matching board task, when t
 Read `${CLAUDE_PLUGIN_ROOT}/references/conventions.md` first. This is the only way new tasks reach the board.
 
 Local helper, called "the helper" below (use this exact command; the variables are not set in your shell):
-`python3 "${CLAUDE_PLUGIN_ROOT}/scripts/board_marker.py" --data-dir "${CLAUDE_PLUGIN_DATA}" <command>`. This session's id is `${CLAUDE_SESSION_ID}`.
+`node "${CLAUDE_PLUGIN_ROOT}/scripts/board-marker.mjs" --data-dir "${CLAUDE_PLUGIN_DATA}" <command>`. This session's id is `${CLAUDE_SESSION_ID}`.
 
 ## Who decides
 
@@ -21,7 +21,7 @@ Create every task you know about in one go, before working on any. One task per 
 
 ## Create only when
 
-At least one holds: it would be its own commit; it needs more than one session; it needs someone else's decision. For a smaller edit the user asked for, run the helper `skip` instead (it allows edits for one turn).
+At least one holds: it would be its own commit; it needs more than one session; it needs someone else's decision. A smaller edit the user asked for needs no task: just do it.
 
 ## Create
 

@@ -8,7 +8,7 @@ description: Use when a session starts in a git repository, before anything else
 Read `${CLAUDE_PLUGIN_ROOT}/references/conventions.md` first. Run this at the start of every session, even when the first message is a question: answer the question too, in the same reply.
 
 Local helper, called "the helper" below (use this exact command; the variables are not set in your shell):
-`python3 "${CLAUDE_PLUGIN_ROOT}/scripts/board_marker.py" --data-dir "${CLAUDE_PLUGIN_DATA}" <command>`. This session's id is `${CLAUDE_SESSION_ID}`.
+`node "${CLAUDE_PLUGIN_ROOT}/scripts/board-marker.mjs" --data-dir "${CLAUDE_PLUGIN_DATA}" <command>`. This session's id is `${CLAUDE_SESSION_ID}`.
 
 ## 1. Read the board and pick the case
 
@@ -22,7 +22,7 @@ Local helper, called "the helper" below (use this exact command; the variables a
 | **B. Project exists, no open tasks** | Say the board is clear and ask what to work on. |
 | **C. Project not on the board** | Say so. Ask whether to add it as `<project>` and which tasks should go in first. With no remote, ask for one first, since the project name comes from it. |
 
-If the board tools are missing or not signed in, say that in one line and continue with the user's message. Do not guess what the board holds.
+If the board tools are missing or not signed in, say that in one line and continue with the user's message, including the work it asks for. A missing claim never stops the work. Do not guess what the board holds.
 
 **When the user already described the work**, skip the question in B and C. In case C, ask before adding the project. Do section 2, then claim the first task: the request is the user's pick. In case A, still mention the other ready tasks in one line.
 
@@ -56,7 +56,7 @@ Read the thread with `get_board_thread`. Write down what you understand the task
 
 ## 6. Start only on a clear go-ahead
 
-Any wording, in any language, that shows the user approves or wants to start counts. A direct request for this work is already a go-ahead when you have no open questions, and a request for several tasks is a go-ahead for each of them. If it is unclear, ask once. Until the phase is `working`, a hook blocks edits. On approval run the helper `phase <task_id> working`, then do the work. Commit with the `Task: <task_id>` trailer.
+Any wording, in any language, that shows the user approves or wants to start counts. A direct request for this work is already a go-ahead when you have no open questions, and a request for several tasks is a go-ahead for each of them. If it is unclear, ask once. On approval run the helper `phase <task_id> working`, then do the work. Commit with the `Task: <task_id>` trailer.
 
 If the user cancels: `update_board_task_claim` with `action: "release"`, delete the marker, and remove the worktree if you created one and it is empty.
 

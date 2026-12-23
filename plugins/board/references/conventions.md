@@ -39,7 +39,7 @@ Never edit marker files by hand. Call the helper with the exact command printed 
 | `renew <task_id> --lease-until <epoch seconds> [--epoch N --token T]` | After a renew or re-claim |
 | `phase <task_id> working` | When the user approves the start |
 | `pause <task_id> --reason "..."` | When a turn ends with the task unfinished |
-| `skip --session-id ID --reason "..." [--whole-session]` | Allow edits without a claim: a tiny edit, or a board that cannot be reached. Lasts one turn. `--whole-session` only when the user says not to track the session |
+| `skip --session-id ID --reason "..."` | When the user says not to track this session: turns off its reminders and warnings |
 | `show <task_id>` / `delete <task_id>` | Read or remove a marker |
 | `cache --repo owner/name --json '{...}'` | Save the board summary |
 

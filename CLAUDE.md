@@ -24,4 +24,4 @@ Guidance for agents working in this repo (`hibatillah/agents`). It holds his age
 - Change a skill's rules only with evidence from his own writing. Say when a rule is an inference.
 - After changing rules in `plugins/hibatillah/skills/tone`, run `uv run plugins/hibatillah/skills/tone/check-voice.py` on a sample draft in each language to confirm the checker still agrees with the rules.
 - Commit and push only when he asks.
-- The board plugin's hook logic is stdlib Python in `plugins/board/scripts/`; run its tests with `uv run python -m unittest discover plugins/board/scripts/tests`.
+- The board plugin's hook logic is plain `.mjs` in `plugins/board/scripts/`, Node built-ins only; run its tests with `node --test plugins/board/scripts/tests/*.test.mjs`.

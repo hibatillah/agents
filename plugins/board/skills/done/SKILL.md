@@ -8,7 +8,7 @@ description: Use when work on a claimed board task is finished or ready for revi
 Read `${CLAUDE_PLUGIN_ROOT}/references/conventions.md` first.
 
 Local helper, called "the helper" below (use this exact command; the variables are not set in your shell):
-`python3 "${CLAUDE_PLUGIN_ROOT}/scripts/board_marker.py" --data-dir "${CLAUDE_PLUGIN_DATA}" <command>`. This session's id is `${CLAUDE_SESSION_ID}`.
+`node "${CLAUDE_PLUGIN_ROOT}/scripts/board-marker.mjs" --data-dir "${CLAUDE_PLUGIN_DATA}" <command>`. This session's id is `${CLAUDE_SESSION_ID}`.
 
 ## 1. Find the marker
 
