@@ -9,6 +9,8 @@ Task tracking on Vercel Board for coding agents. The agent picks one task, claim
 /plugin install board@hibatillah-agents
 ```
 
+Then run `/board:setup` in your repository. It checks the requirements below, helps you fix what is missing, and can publish the Tasks viewer to your own claude.ai account.
+
 ## Requirements
 
 - The Vercel MCP server (`https://mcp.vercel.com`), which `board` declares in its own `.mcp.json` so the connector shows on the plugin's Connectors tab. It must be signed in; the skills call the board tools as the agent profile `claude`.
@@ -20,6 +22,7 @@ Task tracking on Vercel Board for coding agents. The agent picks one task, claim
 
 | Command | What it does |
 | --- | --- |
+| `/board:setup` | You run it once. Checks Node, the Vercel MCP sign-in, the team, the repository and the project, and guides you through what is missing. Offers a private, read-only web page that shows your board. The agent never starts it by itself. |
 | `/board:next` | Runs at the start of every session. Shows open tasks and proposes one, asks what to work on when there are none, or asks to add the project when the board does not know it. Puts every task it knows about on the board first, then claims one for one hour and starts after your go-ahead. |
 | `/board:done` | Runs when the work is finished. Asks you to confirm the outcome, then settles the task (complete, block for review or input, release with progress, or fail), checks `Task:` commit trailers, cleans up, and recommends the next task. |
 | `/board:add` | Creates all known tasks at once, with the right channel and labels. Work you asked for is created directly; tasks the agent finds are proposed first. |

@@ -22,7 +22,7 @@ Local helper, called "the helper" below (use this exact command; the variables a
 | **B. Project exists, no open tasks** | Say the board is clear and ask what to work on. |
 | **C. Project not on the board** | Say so. Ask whether to add it as `<project>` and which tasks should go in first. With no remote, ask for one first, since the project name comes from it. |
 
-If the board tools are missing or not signed in, say that in one line and continue with the user's message, including the work it asks for. A missing claim never stops the work. Do not guess what the board holds.
+If the board tools are missing or not signed in, say that in one line, tell the user to run `/board:setup`, and continue with the user's message, including the work it asks for. A missing claim never stops the work. Do not guess what the board holds.
 
 **When the user already described the work**, skip the question in B and C. In case C, ask before adding the project. Do section 2, then claim the first task: the request is the user's pick. In case A, still mention the other ready tasks in one line.
 

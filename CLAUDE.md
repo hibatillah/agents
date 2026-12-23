@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Guidance for agents working in this repo (`hibatillah/agents`). It holds his agent tooling, packaged as a Claude Code plugin marketplace (`.claude-plugin/marketplace.json`) with two plugins: `plugins/hibatillah` (day-to-day skills, invoked as `/hibatillah:tone`) and `plugins/board` (task tracking on Vercel Board, invoked as `/board:next`, `/board:done`, `/board:add`).
+Guidance for agents working in this repo (`hibatillah/agents`). It holds his agent tooling, packaged as a Claude Code plugin marketplace (`.claude-plugin/marketplace.json`) with two plugins: `plugins/hibatillah` (day-to-day skills, invoked as `/hibatillah:tone`) and `plugins/board` (task tracking on Vercel Board, invoked as `/board:next`, `/board:done`, `/board:add`, `/board:setup`).
 
 ## Layout
 

@@ -1,0 +1,1736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tasks</title>
+<meta name="claude:search" content="A read-only task board for a Vercel Board. Lists tasks grouped by project with their state, shows what is waiting for review, and opens a task's thread in a side panel. Styled with the Hibatillah design system, monochrome with one blue accent. Also known as a task list, kanban-free tracker or agent task inbox.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/* Hibatillah — generated from tokens.json */
+:root, [data-theme="light"] {
+  --background: oklch(0.99 0 0); /* Page background — the base reading surface. Near-white, not pure white. */
+  --foreground: oklch(0.145 0 0); /* Primary text on background and card. Near-black. */
+  --card: oklch(1 0 0); /* Card, dropdown, and dialog background — pure white, one step above background. */
+  --card-foreground: oklch(0.145 0 0); /* Text on card/popover surfaces. */
+  --popover: oklch(1 0 0); /* Popover/menu background. Same value as card today; kept as its own token since the two are allowed to diverge. */
+  --popover-foreground: oklch(0.145 0 0); /* Text on popover surfaces. */
+  --primary: oklch(54.6% 0.245 262.88); /* The ONLY saturated color in the system. Primary actions (button-primary), active/selected states, and links. Never used for large surfaces or decoration. */
+  --primary-foreground: oklch(0.985 0 0); /* Text/icon color on a primary-filled surface. */
+  --primary-hover: oklch(54.6% 0.245 262.88 / 80%); /* button-primary's hover background — primary dropped to 80% opacity, not a darker shade. Use only for that hover state. */
+  --secondary: oklch(0.97 0 0); /* Secondary-button fill and other low-emphasis surfaces. Same current value as muted and accent (three separate tokens by design, so each can diverge later). */
+  --secondary-foreground: oklch(0.205 0 0); /* Text on a secondary-filled surface. */
+  --muted: oklch(0.97 0 0); /* Muted backgrounds (subtle fills, disabled surfaces). Same current value as secondary and accent. */
+  --muted-foreground: oklch(0.556 0 0); /* Secondary text: captions, timestamps, placeholder copy. */
+  --accent: oklch(0.97 0 0); /* Hover/highlight fill for interactive rows and menu items. Same current value as secondary and muted. */
+  --accent-foreground: oklch(0.205 0 0); /* Text on an accent-filled surface. */
+  --destructive: oklch(0.577 0.245 27.325); /* Delete/irreversible-action text and icon color. Used at full strength as TEXT (see destructive-subtle for its usual background). */
+  --destructive-subtle: oklch(0.577 0.245 27.325 / 10%); /* button-destructive's default background — destructive at 10% opacity. Reserve a solid full-strength destructive fill for true confirm-to-delete moments, not routine ‘remove’ buttons. */
+  --border: oklch(0.922 0 0); /* Default 1px dividers and component borders (button-outline, table rules). */
+  --input: oklch(0.922 0 0); /* Form-control border color. Same current value as border, kept separate so inputs can diverge from generic dividers. */
+  --ring: oklch(0.708 0 0); /* focus-visible ring color, applied at 50% opacity. */
+}
+:root {
+  --space-sm: 8px; /* Tight gaps: icon-to-label, chip padding. */
+  --space-md: 16px; /* Card padding; default gap between form fields. */
+  --space-lg: 24px; /* Section-level gaps. */
+  --radius-sm: 6px; /* Small controls: chips, compact (xs/sm) buttons — clamped down so they don't look over-rounded relative to their height. */
+  --radius-md: 8px; /* Reserved step between sm and the default control radius. */
+  --radius-lg: 10px; /* Default-size buttons and inputs (both share this radius so they align on a form row). This is the base --radius (0.625rem) the rest of the scale derives from via calc(). */
+  --radius-xl: 14px; /* Card and dialog corners. */
+  --font-sans: Geist, ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", monospace;
+  --font-display: Calloveya, cursive;
+  --text-h1: 600 1.5rem/1.3 var(--font-sans); /* Page/section top-level heading. */
+  --text-h2: 600 1.25rem/1.4 var(--font-sans); /* Sub-section heading. */
+  --text-h3: 600 1.125rem/1.45 var(--font-sans); /* Card/panel-level heading. */
+  --text-h4: 600 1rem/1.5 var(--font-sans); /* Minor heading, form-section label. */
+  --text-h5: 500 0.875rem/1.5 var(--font-sans); /* Small inline heading. */
+  --text-h6: 500 0.8125rem/1.5 var(--font-sans); /* Smallest heading tier — set in UPPERCASE with wide tracking; functions as a section eyebrow/micro-label, not a reading heading. */
+  --text-body-md: 400 1rem/1.75 var(--font-sans); /* Default paragraph copy. */
+  --text-body-sm: 400 0.875rem/1.5 var(--font-sans); /* Secondary copy: card descriptions, form hints, table cells. Also the scale uppercase mono section-eyebrows sit at. */
+  --text-mono: 400 0.875rem/1.5 var(--font-mono); /* Inline code, code blocks, and uppercase micro-labels (set mono + uppercase + wide tracking for the latter). */
+  --text-display: 500 2.25rem/1.2 var(--font-display); /* The portfolio wordmark ONLY. Never used for body or UI copy — it has no defined weight/style pairing for reading text. */
+}
+.h1 {
+  font-family: var(--font-sans);
+  font-size: 1.5rem;
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.h2 {
+  font-family: var(--font-sans);
+  font-size: 1.25rem;
+  line-height: 1.4;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.h3 {
+  font-family: var(--font-sans);
+  font-size: 1.125rem;
+  line-height: 1.45;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.h4 {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.5;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.h5 {
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.h6 {
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+.body-md {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.75;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.body-sm {
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.mono {
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.display {
+  font-family: var(--font-display);
+  font-size: 2.25rem;
+  line-height: 1.2;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+</style>
+<style>
+.hib-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: var(--radius-lg);
+  border: 1px solid transparent;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 120ms, opacity 120ms;
+}
+.hib-button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px color-mix(in oklch, var(--ring) 50%, transparent);
+}
+.hib-button:disabled { cursor: not-allowed; opacity: 0.5; }
+.hib-button svg { width: 16px; height: 16px; flex: none; }
+.hib-button { gap: 6px; }
+/* Icon-only: square, same 32px height, always on a visible fill (secondary by default). */
+.hib-button-icon { width: 32px; padding: 0; }
+
+.hib-button-primary { background: var(--primary); color: var(--primary-foreground); }
+.hib-button-primary:hover:not(:disabled) { background: var(--primary-hover); }
+
+.hib-button-secondary { background: var(--secondary); color: var(--secondary-foreground); box-shadow: inset 0 0 0 1px var(--border); }
+.hib-button-secondary:hover:not(:disabled) { background: color-mix(in oklch, var(--secondary) 85%, var(--foreground)); }
+
+.hib-button-outline { background: var(--background); color: var(--foreground); border-color: var(--border); }
+.hib-button-outline:hover:not(:disabled) { background: var(--accent); color: var(--accent-foreground); }
+
+.hib-button-destructive { background: var(--destructive-subtle); color: var(--destructive); }
+.hib-button-destructive:hover:not(:disabled) { background: color-mix(in oklch, var(--destructive-subtle) 70%, var(--destructive)); }
+
+.hib-card {
+  background: var(--card);
+  color: var(--card-foreground);
+  border-radius: var(--radius-xl);
+  padding: var(--space-md);
+  box-shadow: 0 0 0 1px color-mix(in oklch, var(--foreground) 10%, transparent);
+}
+.hib-card-title { margin: 0 0 4px 0; color: var(--card-foreground); }
+.hib-card-desc { margin: 0; color: var(--muted-foreground); }
+
+.hib-input {
+  height: 32px;
+  padding: 4px 10px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--input);
+  background: transparent;
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+}
+.hib-input::placeholder { color: var(--muted-foreground); }
+.hib-input:focus-visible {
+  outline: none;
+  border-color: var(--ring);
+  box-shadow: 0 0 0 2px color-mix(in oklch, var(--ring) 50%, transparent);
+}
+
+/* ButtonGroup: buttons joined into one control. Only the outer corners stay rounded;
+   inner edges meet at a 1px divider. Members keep their own variant (secondary by default). */
+.hib-button-group { display: inline-flex; align-items: stretch; border-radius: var(--radius-lg); isolation: isolate; }
+.hib-button-group > .hib-button { border-radius: 0; }
+.hib-button-group > .hib-button:first-child { border-top-left-radius: var(--radius-lg); border-bottom-left-radius: var(--radius-lg); }
+.hib-button-group > .hib-button:last-child { border-top-right-radius: var(--radius-lg); border-bottom-right-radius: var(--radius-lg); }
+.hib-button-group > .hib-button + .hib-button { margin-left: -1px; }
+.hib-button-group > .hib-button + .hib-button::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 1px; background: color-mix(in oklch, var(--foreground) 14%, transparent); }
+.hib-button-group > .hib-button { position: relative; }
+.hib-button-group > .hib-button:focus-visible { z-index: 1; }
+</style>
+<style>
+/* Dark values come from the Hibatillah system's tokens.json (dark theme). */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: oklch(0.145 0 0);
+    --foreground: oklch(0.985 0 0);
+    --card: oklch(0.205 0 0);
+    --card-foreground: oklch(0.985 0 0);
+    --popover: oklch(0.205 0 0);
+    --popover-foreground: oklch(0.985 0 0);
+    --primary: oklch(62.3% 0.214 259.815);
+    --primary-foreground: oklch(0.205 0 0);
+    --primary-hover: oklch(62.3% 0.214 259.815 / 80%);
+    --secondary: oklch(0.269 0 0);
+    --secondary-foreground: oklch(0.985 0 0);
+    --muted: oklch(0.269 0 0);
+    --muted-foreground: oklch(0.708 0 0);
+    --accent: oklch(0.269 0 0);
+    --accent-foreground: oklch(0.985 0 0);
+    --destructive: oklch(0.704 0.191 22.216);
+    --destructive-subtle: oklch(0.704 0.191 22.216 / 10%);
+    --border: oklch(1 0 0 / 10%);
+    --input: oklch(1 0 0 / 15%);
+    --ring: oklch(0.556 0 0);
+  }
+}
+
+:root { color-scheme: light dark; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; }
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font: var(--text-body-sm);
+  font-variant-numeric: tabular-nums;
+  caret-color: var(--primary);
+  scrollbar-color: color-mix(in oklch, var(--foreground) 25%, transparent) transparent;
+}
+::selection { background: color-mix(in oklch, var(--primary) 28%, transparent); }
+h1, h2, h3, h4, p, dl, dd, ul { margin: 0; padding: 0; }
+.muted { color: var(--muted-foreground); }
+.mono { font-family: var(--font-mono); }
+
+.app { max-width: 1080px; margin: 0 auto; padding: var(--space-lg) var(--space-md) 48px; }
+
+/* Header */
+.bar { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--space-md); flex-wrap: wrap; }
+.bar-title { display: grid; gap: 4px; min-width: 0; }
+.summary { font: var(--text-body-md); line-height: 1.5; color: var(--foreground); text-wrap: balance; }
+.bar-actions { display: flex; align-items: center; gap: var(--space-sm); }
+.fresh { color: var(--muted-foreground); }
+
+.notice {
+  margin-top: var(--space-md);
+  padding: 10px 12px;
+  border-radius: var(--radius-lg);
+  background: var(--muted);
+  color: var(--secondary-foreground);
+  box-shadow: inset 0 0 0 1px var(--border);
+  max-width: 72ch;
+}
+.notice[hidden] { display: none; }
+
+.toolbar { margin: var(--space-md) 0 var(--space-md); display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); }
+.toolbar .bar-actions { margin-left: auto; }
+.toolbar > * { flex: none; }
+#team-slot select, #project-slot select, #channel-slot select { max-width: 220px; height: 32px; background: var(--secondary); color: var(--secondary-foreground); border-color: transparent; box-shadow: inset 0 0 0 1px var(--border); font-family: var(--font-mono); font-size: 0.8125rem; cursor: pointer; }
+#team-slot select option, #project-slot select option, #channel-slot select option { background: var(--popover); color: var(--popover-foreground); }
+#search-slot { flex: 1 1 200px; min-width: 160px; }
+.toolbar > #search-slot { flex: 1 1 200px; }
+#search-slot input { width: 100%; max-width: 100%; height: 32px; background: var(--secondary); color: var(--secondary-foreground); border-color: transparent; box-shadow: inset 0 0 0 1px var(--border); }
+#search-slot input::placeholder { color: var(--muted-foreground); }
+.hib-button-group .hib-button[aria-pressed="true"] {
+  background: var(--foreground);
+  color: var(--background);
+  box-shadow: none;
+}
+.hib-button-group .hib-button[aria-pressed="true"]:hover:not(:disabled) { background: color-mix(in oklch, var(--foreground) 88%, var(--background)); }
+.hib-button .count { margin-left: 6px; opacity: 0.7; font-variant-numeric: tabular-nums; }
+
+#refresh-slot .hib-button-primary { color: oklch(1 0 0); }
+@keyframes spin { to { transform: rotate(360deg); } }
+.hib-button.is-spinning svg { animation: spin 0.8s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .hib-button.is-spinning svg { animation: spin 1.6s linear infinite !important; } }
+
+/* Layout */
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 380px); gap: var(--space-md); align-items: start; }
+.detail-col { position: sticky; top: var(--space-md); }
+.back-slot { display: none; margin-bottom: var(--space-sm); }
+.hib-card.is-empty { min-height: 220px; }
+.detail-empty { display: grid; justify-items: start; gap: var(--space-sm); margin-top: var(--space-lg); max-width: 40ch; line-height: 1.6; }
+.detail-empty .ico { color: var(--muted-foreground); }
+.detail-empty .ico svg { width: 20px; height: 20px; display: block; }
+
+/* List */
+.group { margin-bottom: var(--space-md); }
+.group-head {
+  display: flex; align-items: baseline; gap: var(--space-sm);
+  margin: 0; padding: 6px var(--space-md) 8px; /* card padding 4 + 6 above equals 8 + row gap 2 below, so the label sits centered between the card edge and a hovered row */
+  font: 500 0.75rem/1.5 var(--font-mono);
+  text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--foreground);
+}
+.group-head span { opacity: 0.7; font-variant-numeric: tabular-nums; }
+.rows {
+  list-style: none;
+  background: var(--card);
+  border-radius: var(--radius-xl);
+  box-shadow: 0 0 0 1px color-mix(in oklch, var(--foreground) 10%, transparent);
+  padding: 4px;
+  display: grid; gap: 2px;
+}
+.row {
+  appearance: none; width: 100%; text-align: left;
+  display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; gap: 12px; align-items: start;
+  padding: 12px var(--space-md);
+  background: transparent; color: inherit; border: 0; cursor: pointer;
+  font: inherit;
+  border-radius: var(--radius-lg);
+  transition: background-color 120ms;
+}
+@media (hover: hover) { .row:hover { background: color-mix(in oklch, var(--foreground) 5%, transparent); } }
+.row[aria-current="true"] { background: color-mix(in oklch, var(--foreground) 10%, transparent); }
+@media (forced-colors: active) { .row[aria-current="true"] { outline: 2px solid Highlight; } }
+.row:focus-visible { outline: none; box-shadow: inset 0 0 0 2px color-mix(in oklch, var(--ring) 70%, transparent); }
+.row .ico { margin-top: 3px; color: var(--muted-foreground); }
+.row .ico svg, .ico svg { width: 16px; height: 16px; display: block; }
+/* Status colors. The design system has one accent, so these are page-local, mid-lightness so they hold on light and dark cards. */
+:root {
+  --st-ready: oklch(0.62 0.15 240);
+  --st-claimed: oklch(0.64 0.16 65);
+  --st-review: var(--primary);
+  --st-blocked: oklch(0.58 0.2 305);
+  --st-completed: oklch(0.6 0.16 150);
+  --st-failed: var(--destructive);
+  --st-waiting: var(--muted-foreground);
+  --st-canceled: oklch(0.66 0.19 350);
+}
+.row .ico.s-ready { color: var(--st-ready); }
+.row .ico.s-claimed { color: var(--st-claimed); }
+.row .ico.s-review { color: var(--st-review); }
+.row .ico.s-blocked { color: var(--st-blocked); }
+.row .ico.s-completed { color: var(--st-completed); }
+.row .ico.s-failed { color: var(--st-failed); }
+.row .ico.s-waiting { color: var(--st-waiting); }
+.row .ico.s-canceled { color: var(--st-canceled); }
+.row-text { font-weight: 500; line-height: 1.5; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.row-meta { display: flex; flex-wrap: wrap; gap: 0 12px; margin-top: 2px; color: var(--muted-foreground); font-size: 0.8125rem; line-height: 1.5; }
+.row-meta .mono { font-size: 0.78rem; }
+.row-desc { display: block; margin-top: 2px; color: var(--muted-foreground); line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.skeleton .rows { list-style: none; }
+.sk-row { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 12px; padding: 12px var(--space-md); }
+.sk-dot { width: 16px; height: 16px; margin-top: 3px; border-radius: 50%; background: var(--muted); }
+.sk-bar { display: block; width: 68%; height: 12px; margin: 5px 0; border-radius: var(--radius-sm); background: var(--muted); }
+.sk-bar.short { width: 38%; }
+/* Placeholders for the overview cards. The line heights match the real text, so the layout holds. */
+.sk-line { display: inline-block; height: 0.7em; vertical-align: middle; border-radius: var(--radius-sm); background: var(--muted); }
+.sk-stat { display: flex; align-items: center; min-height: 26px; }
+.sk-seg { flex: 1; border-radius: 4px; background: var(--muted); }
+.sk-keyrow { display: flex; align-items: center; min-height: 24px; padding: 0 6px; }
+.sk-key { display: block; width: 58px; height: 10px; border-radius: var(--radius-sm); background: var(--muted); }
+.sk-col { display: block; width: 100%; max-width: 28px; border-radius: 3px 3px 1px 1px; background: var(--muted); }
+@keyframes sk-pulse { 50% { opacity: 0.45; } }
+.is-loading .sk-line, .is-loading .sk-seg, .is-loading .sk-key, .is-loading .sk-col, .skeleton .sk-bar, .skeleton .sk-dot { animation: sk-pulse 1.4s ease-in-out infinite; }
+.is-hidden .is-loading .sk-line, .is-hidden .is-loading .sk-seg, .is-hidden .is-loading .sk-key, .is-hidden .is-loading .sk-col { animation-play-state: paused; }
+.empty-action { margin-top: var(--space-md); }
+
+.chip {
+  display: inline-flex; align-items: center; height: 22px; padding: 0 8px; white-space: nowrap;
+  border-radius: var(--radius-sm);
+  background: var(--secondary); color: var(--secondary-foreground);
+  box-shadow: inset 0 0 0 1px var(--border);
+  font-size: 0.75rem; font-weight: 500;
+}
+.chip.review { background: color-mix(in oklch, var(--primary) 12%, transparent); color: var(--primary); box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--primary) 30%, transparent); }
+.chip.failed { color: var(--destructive); background: var(--destructive-subtle); box-shadow: none; }
+.chip.sample { background: transparent; color: var(--muted-foreground); box-shadow: inset 0 0 0 1px var(--border); font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.6875rem; }
+
+.empty { padding: var(--space-lg) var(--space-md); min-height: 220px; color: var(--muted-foreground); line-height: 1.6; background: var(--card); border-radius: var(--radius-xl); box-shadow: 0 0 0 1px color-mix(in oklch, var(--foreground) 10%, transparent); }
+.empty strong { display: block; color: var(--foreground); font-weight: 600; margin-bottom: 2px; }
+
+/* Detail */
+.hib-card-title { text-wrap: balance; overflow-wrap: anywhere; }
+.hib-card-desc.mono { font-family: var(--font-mono); font-size: 0.8125rem; }
+/* Flat sections: a divider and a label, no nested boxes. */
+.dep-list { list-style: none; margin: var(--space-xs, 4px) 0 0; padding: 0; display: grid; gap: 2px; }
+.dep.row { margin-inline: calc(var(--space-sm) * -1); width: calc(100% + var(--space-sm) * 2); padding: 8px; }
+.dep-missing { display: grid; gap: 2px; padding: 8px 0; color: var(--muted-foreground); font-size: 0.8125rem; }
+.dep-missing .mono { overflow-wrap: anywhere; }
+.callout { padding: var(--space-sm) 0 0; line-height: 1.5; }
+.callout b { display: block; font-weight: 600; margin-bottom: 2px; }
+.callout b { color: var(--primary); }
+
+/* Detail card: the header and tabs stay put, the body scrolls. */
+.detail-card { display: flex; flex-direction: column; max-height: calc(100vh - 2 * var(--space-md)); max-height: calc(100dvh - 2 * var(--space-md)); overflow: hidden; background: var(--card); border-radius: var(--radius-xl); box-shadow: 0 0 0 1px color-mix(in oklch, var(--foreground) 10%, transparent); }
+.detail-card.enter { animation: rise 200ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.detail-head { flex: none; display: grid; gap: 6px; padding: var(--space-md) var(--space-md) 12px; max-height: 50%; overflow: auto; }
+.detail-title { margin: 0; font-size: 1.0625rem; font-weight: 600; line-height: 1.4; text-wrap: balance; overflow-wrap: anywhere; }
+.detail-channel { color: var(--muted-foreground); font-size: 0.8125rem; overflow-wrap: anywhere; }
+.detail-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; color: var(--muted-foreground); font-size: 0.8125rem; }
+.dtabs { flex: none; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 0 var(--space-sm); padding: 0 var(--space-md); border-bottom: 1px solid var(--border); }
+.dtab-list { display: flex; gap: var(--space-md); }
+.dtab { appearance: none; background: none; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; min-height: 40px; padding: 8px 0; font: inherit; font-size: 0.875rem; color: var(--muted-foreground); cursor: pointer; }
+.dtab[aria-selected="true"] { color: var(--foreground); border-bottom-color: var(--foreground); font-weight: 500; }
+@media (hover: hover) { .dtab:hover { color: var(--foreground); } }
+.dtab:focus-visible { outline: 2px solid var(--ring, var(--primary)); outline-offset: 2px; border-radius: var(--radius-sm); }
+.dtab-actions { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px 0; }
+.detail-scroll { flex: 1 1 auto; min-height: 160px; overflow: auto; padding: var(--space-md); }
+.panel { display: grid; gap: var(--space-md); min-width: 0; }
+/* Overview sections are flat: a divider between them and a muted label on each. */
+.blk { min-width: 0; }
+.blk + .blk { padding-top: var(--space-md); border-top: 1px solid var(--border); }
+.blk-h { margin: 0 0 6px; font-size: 0.8125rem; font-weight: 500; line-height: 1.5; color: var(--muted-foreground); }
+
+/* Long text: the first lines show, the rest opens on demand. */
+.clamp-body { line-height: 1.6; min-width: 0; }
+.clamp.is-clamped .clamp-body { max-height: calc(var(--lines) * 1.6em); overflow: hidden; }
+.clamp.is-clamped.is-over .clamp-body { -webkit-mask-image: linear-gradient(#000 calc(100% - 2.4em), transparent); mask-image: linear-gradient(#000 calc(100% - 2.4em), transparent); }
+.more, .linkbtn { appearance: none; background: none; border: 0; padding: 4px 0; font: inherit; font-size: 0.8125rem; color: var(--primary); cursor: pointer; }
+.more { margin-top: 2px; }
+.more:hover, .linkbtn:hover { text-decoration: underline; text-underline-offset: 2px; }
+.more:focus-visible, .linkbtn:focus-visible, .code-copy:focus-visible, .codeblock pre:focus-visible { outline: 2px solid var(--ring, var(--primary)); outline-offset: 2px; border-radius: var(--radius-sm); }
+.md { display: grid; gap: 0.6em; overflow-wrap: anywhere; min-width: 0; }
+.md p { margin: 0; }
+.md-h { font-weight: 600; }
+.md ul, .md ol { margin: 0; padding-left: 1.25em; display: grid; gap: 2px; }
+.md ul { list-style: disc; }
+.md ol { list-style: decimal; }
+.md a { color: var(--primary); text-underline-offset: 2px; }
+.md code { padding: 1px 5px; border-radius: var(--radius-sm); background: var(--secondary); font-family: var(--font-mono); font-size: 0.85em; }
+.md blockquote { margin: 0; padding-left: var(--space-sm); border-left: 2px solid var(--border); color: var(--muted-foreground); }
+.codeblock { position: relative; }
+.codeblock pre { margin: 0; padding: 10px 12px; max-height: 240px; overflow: auto; border-radius: var(--radius-md, 8px); background: var(--secondary); box-shadow: inset 0 0 0 1px var(--border); font: 0.8rem/1.5 var(--font-mono); white-space: pre; }
+.md .codeblock pre code { padding: 0; background: none; font: inherit; }
+.code-copy { position: absolute; top: 6px; right: 6px; appearance: none; padding: 2px 8px; border: 0; border-radius: var(--radius-sm); background: var(--card); box-shadow: inset 0 0 0 1px var(--border); color: var(--foreground); font: inherit; font-size: 0.75rem; cursor: pointer; }
+
+/* Thread: newest reply first and open, older ones show a short preview. */
+.thread { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-md); }
+/* Replies are flat like the overview sections: a divider between them, no card. */
+.reply { display: grid; gap: 6px; min-width: 0; }
+.reply + .reply { padding-top: var(--space-md); border-top: 1px solid var(--border); }
+.reply-by { display: flex; align-items: center; gap: 8px; color: var(--muted-foreground); font-size: 0.8125rem; }
+.reply-by b { color: var(--foreground); font-weight: 500; }
+.avatar { flex: none; display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--secondary); box-shadow: inset 0 0 0 1px var(--border); color: var(--secondary-foreground); font-size: 0.6875rem; font-weight: 500; }
+
+/* Full view: the list steps aside and the text keeps a readable width. */
+.layout.is-full { grid-template-columns: minmax(0, 1fr); }
+.layout.is-full .list-col { display: none; }
+.layout.is-full .detail-scroll > .panel { max-width: none; width: 100%; }
+@media (max-width: 879px) {
+  .detail-card { max-height: none; overflow: visible; }
+  .detail-head { max-height: none; }
+  .detail-scroll { overflow: visible; }
+}
+
+/* Insight cards */
+/* Overview row: insights, status mix and daily chart share one line (1:1:1). */
+.overview { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) minmax(0, 3fr); gap: var(--space-md); margin-top: var(--space-md); align-items: stretch; }
+.insights { min-width: 0; padding: 12px var(--space-md); background: var(--card); border-radius: var(--radius-xl); box-shadow: 0 0 0 1px color-mix(in oklch, var(--foreground) 10%, transparent); display: grid; align-content: start; }
+/* One list: the value sits right before its label, so each line reads "2 Projects on this board". */
+.stats { list-style: none; display: grid; }
+.stat { display: grid; grid-template-columns: 3ch auto minmax(0, 1fr); align-items: baseline; gap: 0 4px; min-height: 26px; line-height: 1.5; }
+.stat-label { font-size: 0.8125rem; }
+.stat-sub { color: var(--muted-foreground); font-size: 0.75rem; margin-left: 4px; overflow-wrap: anywhere; }
+.stat-value { font-size: 1rem; font-weight: 500; text-align: right; font-variant-numeric: tabular-nums; }
+/* Medium: insights and status mix share a row, the daily chart spans the row below. */
+@media (max-width: 879px) {
+  .overview { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .charts > .chart:last-child { grid-column: 1 / -1; }
+}
+/* Small: one column, and the insight list becomes two columns so it stays short. */
+@media (max-width: 640px) {
+  .overview { grid-template-columns: minmax(0, 1fr); }
+  .charts > .chart:last-child { grid-column: auto; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px var(--space-md); }
+  .stat { grid-template-columns: 1.1rem minmax(0, 1fr); min-height: 0; }
+  .stat-sub { grid-column: 2; margin-left: 0; }
+}
+
+/* Charts */
+.charts { display: contents; }
+.chart { min-width: 0; padding: 12px var(--space-md); background: var(--card); border-radius: var(--radius-xl); box-shadow: 0 0 0 1px color-mix(in oklch, var(--foreground) 10%, transparent); display: grid; align-content: start; gap: 0; }
+.chart-q { font-size: 0.8125rem; font-weight: 500; line-height: 1.5; }
+.chart-sub { color: var(--muted-foreground); font-size: 0.75rem; line-height: 1.5; }
+.mix { display: flex; gap: 2px; height: 10px; margin-top: 8px; }
+.seg { flex-basis: 0; min-width: 10px; padding: 0; border: 0; border-radius: 4px; cursor: pointer; background: var(--muted-foreground); }
+.seg:focus-visible, .key:focus-visible { outline: 2px solid var(--ring, var(--primary)); outline-offset: 2px; }
+@media (hover: hover) { .seg:hover { filter: brightness(1.12); } }
+.s-claimed.seg, .s-claimed.dot { background: var(--st-claimed); }
+.s-ready.seg, .s-ready.dot { background: var(--st-ready); }
+.s-review.seg, .s-review.dot { background: var(--st-review); }
+.s-waiting.seg, .s-waiting.dot { background: var(--st-waiting); }
+.s-blocked.seg, .s-blocked.dot { background: var(--st-blocked); }
+.s-completed.seg, .s-completed.dot { background: var(--st-completed); }
+.s-failed.seg, .s-failed.dot { background: var(--st-failed); }
+.s-canceled.seg, .s-canceled.dot { background: var(--st-canceled); }
+.legend { list-style: none; display: flex; flex-wrap: wrap; gap: 0 2px; margin: 4px 0 0 -6px; }
+.key { appearance: none; display: inline-flex; align-items: center; gap: 5px; min-height: 24px; padding: 0 6px; border: 0; border-radius: var(--radius-md, 8px); background: transparent; color: var(--foreground); font: inherit; font-size: 0.75rem; cursor: pointer; }
+@media (hover: hover) { .key:hover { background: color-mix(in oklch, var(--foreground) 6%, transparent); } }
+.dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.key-n { color: var(--muted-foreground); }
+.days { list-style: none; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; height: 44px; margin-top: 8px; align-items: end; }
+.day { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; min-width: 0; }
+.day-n { font-size: 0.625rem; line-height: 1.3; color: var(--muted-foreground); }
+.day-bar { display: block; width: 100%; max-width: 28px; min-height: 2px; border-radius: 3px 3px 1px 1px; background: var(--primary); }
+.day-bar.is-zero { height: 2px; background: var(--border); }
+.days-axis { list-style: none; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; margin-top: 2px; text-align: center; color: var(--muted-foreground); font-size: 0.6875rem; line-height: 1.4; }
+.days-axis .is-today { color: var(--foreground); font-weight: 500; }
+@media (pointer: coarse) { .seg { min-height: 20px; } .mix { height: 20px; } .key { min-height: 44px; } }
+
+/* Narrow: one panel at a time */
+@media (max-width: 879px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .detail-col { position: static; display: none; }
+  .layout.show-detail .list-col { display: none; }
+  .layout.show-detail .detail-col { display: block; }
+  .layout.show-detail .back-slot { display: block; }
+}
+@media (max-width: 520px) {
+  .row { grid-template-columns: 16px minmax(0, 1fr); }
+  .row .chip { grid-column: 2; justify-self: start; margin-top: 4px; }
+}
+
+/* Empty state (Empty > header > media, title, description) */
+.ui-empty { display: grid; justify-items: center; gap: 4px; text-align: center; padding: var(--space-lg) var(--space-md); border-radius: var(--radius-lg); box-shadow: inset 0 0 0 1px var(--border); }
+.ui-empty-media { display: grid; place-items: center; width: 36px; height: 36px; margin-bottom: var(--space-sm); border-radius: var(--radius-lg); background: var(--muted); color: var(--muted-foreground); }
+.ui-empty-media svg { width: 18px; height: 18px; display: block; }
+.ui-empty-title { font-weight: 500; }
+.ui-empty-desc { color: var(--muted-foreground); max-width: 34ch; line-height: 1.5; text-wrap: balance; }
+
+/* Phones */
+.row { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.row-meta .mono { overflow-wrap: anywhere; }
+@media (max-width: 879px) {
+  .app { padding-inline: 12px; }
+  /* Tabs take their own row, so the selects, search and Refresh fit on the next one. */
+  #filter-slot { flex: 1 1 100%; min-width: 0; }
+  .hib-button-group { width: 100%; }
+  #filter-slot .hib-button-group > .hib-button { flex: 1 1 0; min-width: 0; padding: 0 6px; }
+  .toolbar > #project-slot, .toolbar > #channel-slot { flex: 1 1 140px; min-width: 0; }
+  #project-slot select, #channel-slot select { width: 100%; max-width: none; }
+  .toolbar .bar-actions { flex: none; margin-left: auto; }
+}
+@media (max-width: 640px) {
+  #search-slot { flex: 1 1 140px; min-width: 0; }
+  #filter-slot { flex: 1 1 100%; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+  #filter-slot::-webkit-scrollbar { display: none; }
+  .hib-button-group { width: 100%; }
+  #filter-slot .hib-button-group > .hib-button { flex: 1 1 0; min-width: 0; padding: 0 6px; }
+  .toolbar > #project-slot, .toolbar > #channel-slot { flex: 1 1 140px; min-width: 0; }
+  #project-slot select, #channel-slot select { width: 100%; max-width: none; }
+  .toolbar .bar-actions { flex: none; margin-left: auto; }
+}
+@media (pointer: coarse) {
+  .toolbar .hib-button, .back-slot .hib-button, .dtab-actions .hib-button { min-height: 44px; }
+  #project-slot select, #channel-slot select, #search-slot input { height: 44px; font-size: 1rem; }
+  .row { padding-block: 14px; }
+  .dtab, .more, .linkbtn { min-height: 44px; }
+}
+
+/* Team picker: only shown when the account has more than one Vercel team. */
+#team-slot[hidden] { display: none; }
+@media (max-width: 879px) {
+  .toolbar > #team-slot:not([hidden]) { flex: 1 1 140px; min-width: 0; }
+  #team-slot select { width: 100%; max-width: none; }
+}
+@media (pointer: coarse) { #team-slot select { height: 44px; font-size: 1rem; } }
+
+/* Motion that reports state. The reduced-motion rule below switches all of it off. */
+@keyframes ping { 0% { transform: scale(1); opacity: 0.55; } 70%, 100% { transform: scale(1.9); opacity: 0; } }
+.row .ico.s-claimed { position: relative; }
+.row .ico.s-claimed::after { content: ''; position: absolute; inset: 2px; border-radius: 50%; border: 1.5px solid currentColor; opacity: 0; pointer-events: none; animation: ping 2.4s cubic-bezier(0, 0, 0.2, 1) infinite; }
+.is-hidden .row .ico.s-claimed::after { animation-play-state: paused; }
+.lease { font-variant-numeric: tabular-nums; }
+@keyframes changed { from { box-shadow: inset 0 0 0 100vmax color-mix(in oklch, var(--primary) 16%, transparent); } to { box-shadow: inset 0 0 0 100vmax transparent; } }
+.row.is-changed { animation: changed 1.6s ease-out backwards; }
+.seg { transition: flex-grow 480ms cubic-bezier(0.16, 1, 0.3, 1), filter 120ms; }
+.day-bar { transition: height 480ms cubic-bezier(0.16, 1, 0.3, 1); }
+
+/* Tab highlight that slides to the active tab (JS adds .has-pill once it can place it). */
+.hib-button-group { position: relative; }
+.tab-pill { position: absolute; top: 0; bottom: 0; left: 0; width: 0; border-radius: var(--radius-lg); background: var(--foreground); pointer-events: none; transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), width 220ms cubic-bezier(0.16, 1, 0.3, 1); }
+.hib-button-group:not(.has-pill) > .tab-pill { display: none; }
+/* The highlight is the group's first child, so the first tab keeps its rounded left corners by this rule instead of :first-child. */
+.hib-button-group > .tab-pill + .hib-button { border-top-left-radius: var(--radius-lg); border-bottom-left-radius: var(--radius-lg); }
+.hib-button-group.has-pill { background: var(--secondary); box-shadow: inset 0 0 0 1px var(--border); }
+.hib-button-group.has-pill > .hib-button { background: transparent; box-shadow: none; }
+@media (hover: hover) { .hib-button-group.has-pill > .hib-button:hover:not(:disabled):not([aria-pressed="true"]) { background: color-mix(in oklch, var(--foreground) 6%, transparent); } }
+.hib-button-group.has-pill .hib-button[aria-pressed="true"], .hib-button-group.has-pill .hib-button[aria-pressed="true"]:hover:not(:disabled) { background: transparent; color: var(--background); }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="bar">
+    <div class="bar-title">
+      <h1 class="h1">Tasks</h1>
+    </div>
+  </header>
+
+
+  <div class="overview">
+    <section class="insights" id="insights" aria-label="Board summary"></section>
+    <section class="charts" id="charts" aria-label="Board charts"></section>
+  </div>
+
+  <div class="toolbar">
+    <div id="filter-slot"></div>
+    <div id="team-slot" hidden></div>
+    <div id="project-slot"></div>
+    <div id="channel-slot"></div>
+    <div id="search-slot"></div>
+    <div class="bar-actions">
+      <span id="refresh-slot"></span>
+    </div>
+  </div>
+
+  <div class="layout" id="layout">
+    <section class="list-col" aria-label="Task list">
+      <div id="list"></div>
+    </section>
+    <aside class="detail-col" aria-label="Task detail">
+      <div id="detail"></div>
+    </aside>
+  </div>
+</main>
+<script>
+/* @ds-bundle: {"format":4,"namespace":"Hibatillah","components":[{"name":"Button"},{"name":"Card"},{"name":"Input"},{"name":"ButtonGroup"}]} */
+(function () {
+  function el(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (typeof text === "string") node.textContent = text;
+    return node;
+  }
+
+  function mount(container, node) {
+    container.innerHTML = "";
+    container.appendChild(node);
+    return node;
+  }
+
+  var ICONS = {
+    plus: '<path d="M8 3.5v9M3.5 8h9"/>',
+    refresh: '<path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9"/><path d="M13.5 2.5v3h-3"/>',
+    chevronDown: '<path d="m4 6 4 4 4-4"/>'
+  };
+  function icon(name) {
+    var s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    s.setAttribute("viewBox", "0 0 16 16"); s.setAttribute("fill", "none"); s.setAttribute("stroke", "currentColor");
+    s.setAttribute("stroke-width", "1.5"); s.setAttribute("stroke-linecap", "round"); s.setAttribute("stroke-linejoin", "round");
+    s.setAttribute("aria-hidden", "true");
+    s.innerHTML = ICONS[name] || "";
+    return s;
+  }
+  function makeButton(props) {
+    props = props || {};
+    var variant = props.variant || "secondary";
+    var btn = el("button", "hib-button hib-button-" + variant + (props.icon && !props.children ? " hib-button-icon" : ""));
+    btn.type = "button";
+    if (props.icon) btn.appendChild(icon(props.icon));
+    if (props.children) btn.appendChild(document.createTextNode(props.children));
+    if (props.icon && !props.children) btn.setAttribute("aria-label", props.label || props.icon);
+    if (props.disabled) btn.disabled = true;
+    return btn;
+  }
+
+  // Button(container, { children, variant, icon, label, disabled })
+  // variant: "secondary" (default, always a visible fill) | "primary" | "outline" | "destructive"
+  // icon: "plus" | "refresh" | "chevronDown"; icon with no children = icon-only square button, label = its accessible name
+  function Button(container, props) {
+    return mount(container, makeButton(props));
+  }
+
+  // ButtonGroup(container, { buttons: [ButtonProps, ...], label })
+  function ButtonGroup(container, props) {
+    props = props || {};
+    var g = el("div", "hib-button-group");
+    g.setAttribute("role", "group");
+    if (props.label) g.setAttribute("aria-label", props.label);
+    (props.buttons || [{ children: "Button" }, { icon: "plus", label: "Add" }]).forEach(function (b) { g.appendChild(makeButton(b)); });
+    return mount(container, g);
+  }
+
+  // Card(container, { title, description, children }) — children: an HTMLElement to append into the body
+  function Card(container, props) {
+    props = props || {};
+    var card = el("div", "hib-card");
+    if (props.title) card.appendChild(el("div", "hib-card-title h3", props.title));
+    if (props.description) card.appendChild(el("div", "hib-card-desc body-sm", props.description));
+    if (props.children) card.appendChild(props.children);
+    return mount(container, card);
+  }
+
+  // Input(container, { placeholder, value, disabled })
+  function Input(container, props) {
+    props = props || {};
+    var input = el("input", "hib-input");
+    input.type = "text";
+    input.placeholder = props.placeholder || "";
+    if (props.value) input.value = props.value;
+    if (props.disabled) input.disabled = true;
+    return mount(container, input);
+  }
+
+  window.Hibatillah = {
+    Button: Button,
+    Card: Card,
+    Input: Input,
+    ButtonGroup: ButtonGroup
+  };
+})();
+</script>
+<script>
+(function () {
+  'use strict';
+
+  var SERVER = 'Vercel';
+  // The team comes from the viewer's own account (list_teams), so a copy of this page works for anyone.
+  var TEAM = '', TEAMS = [];
+  var TEAM_KEY = 'tasks-board.team.v1';
+  var PAGE = 50, MAX_PAGES = 10;
+  var KEY = 'tasks-board.insights.v1';
+  function listInput() { return { teamId: TEAM, state: 'all', limit: PAGE }; }
+  var OPEN = ['ready', 'waiting', 'claimed', 'blocked'];
+  var CLOSED = ['completed', 'failed', 'canceled'];
+  var AUTHZ = ['needs_reauth', 'server_not_connected', 'not_granted'];
+  // Data younger than FRESH_MS is served from the cache without calling the board. Refresh always bypasses it.
+  var FRESH_MS = 5 * 60 * 1000;
+  var CACHE = { staleTime: FRESH_MS, gcTime: 2 * FRESH_MS };
+
+  // Motion only reports state, and all of it is skipped when the viewer asks for reduced motion.
+  var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+  function motion() { return !calm.matches; }
+  function later(fn) { requestAnimationFrame(function () { requestAnimationFrame(fn); }); }
+  function tween(el, from, to) {
+    if (!motion() || from === to) { el.textContent = String(to); return; }
+    var t0 = performance.now(), ms = 520;
+    el.textContent = String(from);
+    (function step(now) {
+      var p = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - p, 3);
+      el.textContent = String(Math.round(from + (to - from) * e));
+      if (p < 1) requestAnimationFrame(step);
+    })(t0);
+  }
+  // Time left on a claim. The clock time stays in the tooltip and in the detail card.
+  function leaseLeft(until) {
+    var m = Math.ceil((until - Date.now()) / 60000);
+    if (m <= 0) return 'Lease ended';
+    if (m < 60) return m + ' min left';
+    var hr = Math.floor(m / 60), mm = m % 60;
+    return hr + ' h' + (mm ? ' ' + mm + ' min' : '') + ' left';
+  }
+  function leaseText(until, long) { return long ? clock(until) + ' \u00b7 ' + leaseLeft(until) : leaseLeft(until); }
+  function leaseEl(until, long) {
+    return h('span', { class: 'lease', 'data-until': String(until), 'data-long': long ? '1' : null, title: 'Held until ' + clock(until), text: leaseText(until, long) });
+  }
+  function tickLeases() {
+    Array.prototype.forEach.call(document.querySelectorAll('.lease'), function (el) {
+      el.textContent = leaseText(Number(el.getAttribute('data-until')), el.hasAttribute('data-long'));
+    });
+  }
+
+  // ---- helpers ---------------------------------------------------------
+  function h(tag, attrs) {
+    var n = document.createElement(tag);
+    var kids = Array.prototype.slice.call(arguments, 2);
+    if (attrs) Object.keys(attrs).forEach(function (k) {
+      var v = attrs[k];
+      if (v == null || v === false) return;
+      if (k === 'class') n.className = v;
+      else if (k === 'text') n.textContent = v;
+      else if (k === 'style') n.style.cssText = v; // CSSOM, so a strict style-src does not block it
+      else if (k.indexOf('on') === 0) n.addEventListener(k.slice(2), v);
+      else n.setAttribute(k, v === true ? '' : v);
+    });
+    (function add(list) {
+      list.forEach(function (kid) {
+        if (Array.isArray(kid)) return add(kid);
+        if (kid == null || kid === false) return;
+        n.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+      });
+    })(kids);
+    return n;
+  }
+  function $(s) { return document.querySelector(s); }
+
+  var ICON_PATHS = {
+    ready: '<circle cx="8" cy="8" r="5.5"/>',
+    waiting: '<circle cx="8" cy="8" r="5.5" stroke-dasharray="2.2 2.4"/>',
+    claimed: '<circle cx="8" cy="8" r="5.5"/><path d="M6.9 5.7v4.6l3.7-2.3z" fill="currentColor"/>',
+    blocked: '<circle cx="8" cy="8" r="5.5"/><path d="M6.5 5.8v4.4M9.5 5.8v4.4"/>',
+    completed: '<circle cx="8" cy="8" r="5.5"/><path d="m5.5 8.1 1.8 1.8 3.2-3.7"/>',
+    failed: '<circle cx="8" cy="8" r="5.5"/><path d="m6 6 4 4M10 6l-4 4"/>',
+    canceled: '<circle cx="8" cy="8" r="5.5"/><path d="M5 11 11 5"/>',
+    reply: '<path d="M3 4.5C3 3.67 3.67 3 4.5 3h7c.83 0 1.5.67 1.5 1.5v5c0 .83-.67 1.5-1.5 1.5H8l-3 2.5V11h-.5C3.67 11 3 10.33 3 9.5z"/>'
+  };
+  function icon(name) {
+    var s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    s.setAttribute('viewBox', '0 0 16 16');
+    s.setAttribute('fill', 'none');
+    s.setAttribute('stroke', 'currentColor');
+    s.setAttribute('stroke-width', '1.5');
+    s.setAttribute('stroke-linecap', 'round');
+    s.setAttribute('stroke-linejoin', 'round');
+    s.setAttribute('aria-hidden', 'true');
+    s.innerHTML = ICON_PATHS[name] || ICON_PATHS.ready; // static markup, never data
+    return s;
+  }
+
+  var rtf = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
+  function rel(iso) {
+    var t = Date.parse(iso);
+    if (isNaN(t)) return '';
+    var s = Math.round((t - Date.now()) / 1000), a = Math.abs(s);
+    if (a < 45) return 'just now';
+    if (a < 3600) return rtf.format(Math.round(s / 60), 'minute');
+    if (a < 86400) return rtf.format(Math.round(s / 3600), 'hour');
+    return rtf.format(Math.round(s / 86400), 'day');
+  }
+  function abs(iso) { var d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString(); }
+  function clock(ms) { return new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); }
+
+  // ---- data ------------------------------------------------------------
+  // A task reads "Title: description". No colon means the whole text is the title.
+  function split(text) {
+    var i = text.indexOf(': ');
+    if (i < 1) return { title: text, desc: '' };
+    return { title: text.slice(0, i).trim(), desc: text.slice(i + 2).trim() };
+  }
+  function normalize(item) {
+    var m = item.message || {}, t = m.task || {};
+    return {
+      id: m.id, channel: m.channel || '', text: m.text || '', createdAt: m.createdAt,
+      title: split(m.text || '').title, desc: split(m.text || '').desc, claim: t.claim,
+      labels: m.labels || {}, state: t.state || 'ready', blocked: t.blocked,
+      result: t.result, reason: t.reason, needs: t.needs || [],
+      author: m.author || '', revision: m.revision, replies: item.replies || 0
+    };
+  }
+  function project(t) {
+    if (t.labels && t.labels.project) return t.labels.project;
+    var p = t.channel.replace(/^hub\//, '').split('/')[0];
+    return p || t.channel || 'other';
+  }
+  function who(a) { return (a || '').split('/').pop() || 'unknown'; }
+  function isReview(t) { return t.state === 'blocked' && t.blocked && (t.blocked.kind === 'awaiting_approval' || t.blocked.kind === 'needs_input'); }
+  var LABEL = { ready: 'Ready', waiting: 'Waiting', claimed: 'In progress', blocked: 'Blocked', completed: 'Done', failed: 'Failed', canceled: 'Canceled' };
+  function stateLabel(t) { return isReview(t) ? (t.blocked.kind === 'needs_input' ? 'Needs input' : 'Needs review') : (LABEL[t.state] || t.state); }
+  var RANK = { review: 0, claimed: 1, ready: 2, waiting: 3, blocked: 4, completed: 5, failed: 6, canceled: 7 };
+  function rank(t) { return isReview(t) ? RANK.review : (RANK[t.state] == null ? 9 : RANK[t.state]); }
+  // Open tab: tasks an agent holds first, then ready ones, then everything that waits on something.
+  var RANK_OPEN = { claimed: 0, ready: 1, review: 2, waiting: 3, blocked: 4 };
+  function rankOpen(t) { var k = isReview(t) ? 'review' : t.state; return RANK_OPEN[k] == null ? 9 : RANK_OPEN[k]; }
+  function statusKey(t) { return isReview(t) ? 'review' : t.state; }
+  // A row chip only marks an exception. The icon and the section already say Ready or In progress.
+  function showChip(t) { return isReview(t) || t.state === 'blocked' || t.state === 'failed'; }
+
+  // ---- state -----------------------------------------------------------
+  var S = {
+    live: [], status: 'loading', err: null, filter: 'open',
+    selected: null, project: 'all', channel: 'all', openThreads: {}, freshAt: null, threads: {}, stale: false, cache: null, gen: 0, query: '', prevSig: null, changed: {}, shown: { stat: {}, seg: {}, day: {} }, detailId: null
+  };
+  var mcp = null;
+
+  function pool() { return S.live; }
+  function matches(t, f) {
+    if (f === 'all') return true;
+    if (f === 'review') return isReview(t);
+    if (f === 'closed') return CLOSED.indexOf(t.state) > -1;
+    return OPEN.indexOf(t.state) > -1;
+  }
+  function items() {
+    return pool().filter(function (t) { return inScope(t) && matches(t, S.filter); }).sort(function (a, b) {
+      var r = S.filter === 'open' ? rankOpen : rank;
+      return r(a) - r(b) || (Date.parse(b.createdAt) || 0) - (Date.parse(a.createdAt) || 0);
+    });
+  }
+  function count(f) { return pool().filter(function (t) { return inScope(t) && matches(t, f); }).length; }
+  function inScope(t) {
+    return (S.project === 'all' || project(t) === S.project) && (S.channel === 'all' || t.channel === S.channel) &&
+      (!S.query || (t.title + ' ' + t.desc).toLowerCase().indexOf(S.query) > -1);
+  }
+  var projectSel = null, channelSel = null;
+  // replaceChildren takes nodes as separate arguments, so an array has to be spread.
+  function fillSelect(sel, allLabel, names) {
+    var opts = [h('option', { value: 'all', text: allLabel })].concat(names.map(function (n) { return h('option', { value: n, text: n }); }));
+    sel.replaceChildren.apply(sel, opts);
+  }
+  function renderProjects() {
+    if (!projectSel) return;
+    var seen = {}, names = [];
+    pool().forEach(function (t) { var p = project(t); if (!seen[p]) { seen[p] = 1; names.push(p); } });
+    names.sort();
+    if (S.project !== 'all' && !seen[S.project]) S.project = 'all';
+    fillSelect(projectSel, 'All projects', names);
+    projectSel.value = S.project;
+  }
+  function renderChannels() {
+    if (!channelSel) return;
+    var seen = {}, names = [];
+    pool().forEach(function (t) {
+      if (t.channel && !seen[t.channel] && (S.project === 'all' || project(t) === S.project)) { seen[t.channel] = 1; names.push(t.channel); }
+    });
+    names.sort();
+    if (S.channel !== 'all' && !seen[S.channel]) S.channel = 'all';
+    fillSelect(channelSel, 'All channels', names);
+    channelSel.value = S.channel;
+  }
+
+  // ---- render ----------------------------------------------------------
+  var narrow = window.matchMedia('(max-width: 879px)');
+  var filterBtns = [], filterGroup, tabGroup, tabPill;
+
+  function renderSummary() {
+    if (!refreshBtn) return;
+    var tip = S.freshAt ? 'Updated ' + clock(S.freshAt) : (S.cache && S.cache.at ? 'Cached ' + clock(S.cache.at) : '');
+    if (tip) refreshBtn.setAttribute('title', tip); else refreshBtn.removeAttribute('title');
+  }
+
+  // Counts for the cards above the tabs. They cover the whole board, not the current filter.
+  function stats() {
+    var all = pool(), pr = {}, ch = {}, held = 0, soon = 0, done = 0;
+    all.forEach(function (t) {
+      pr[project(t)] = 1;
+      if (t.channel) ch[t.channel] = 1;
+      if (t.state === 'claimed') {
+        held++;
+        var u = t.claim && Date.parse(t.claim.until);
+        if (u && u > Date.now() && (!soon || u < soon)) soon = u;
+      }
+      if (t.state === 'completed') done++;
+    });
+    return { projects: Object.keys(pr).length, channels: Object.keys(ch).length, held: held, until: soon, done: done, total: all.length, at: Date.now() };
+  }
+  // Placeholder content for the cards above the list. Same structure and line heights as the real content.
+  function sk(w, cls) { return h('span', { class: cls || 'sk-line', style: 'width:' + w + '%' }); }
+  function skStats() {
+    return h('div', { 'aria-hidden': 'true' },
+      h('span', { class: 'sr-only', role: 'status', text: 'Loading board summary' }),
+      h('ul', { class: 'stats' }, [58, 72, 46, 64].map(function (w) { return h('li', { class: 'sk-stat' }, sk(w)); })));
+  }
+  function skMix() {
+    return h('div', { class: 'chart', 'aria-hidden': 'true' },
+      h('h2', { class: 'chart-q' }, sk(52)),
+      h('p', { class: 'chart-sub' }, sk(34)),
+      h('div', { class: 'mix' }, h('span', { class: 'sk-seg' })),
+      h('ul', { class: 'legend' }, [1, 2, 3, 4].map(function () { return h('li', { class: 'sk-keyrow' }, h('span', { class: 'sk-key' })); })));
+  }
+  function skDays() {
+    var hs = [40, 70, 30, 90, 55, 35, 60];
+    return h('div', { class: 'chart', 'aria-hidden': 'true' },
+      h('h2', { class: 'chart-q' }, sk(64)),
+      h('p', { class: 'chart-sub' }, sk(46)),
+      h('ul', { class: 'days' }, hs.map(function (p) { return h('li', { class: 'day' }, h('span', { class: 'sk-col', style: 'height:' + p + '%' })); })),
+      h('ul', { class: 'days-axis' }, hs.map(function () { return h('li', null, sk(60)); })));
+  }
+  function renderInsights() {
+    var box = $('#insights');
+    var s = S.freshAt ? stats() : S.cache;
+    box.replaceChildren();
+    // The card is always there. Until numbers exist it shows placeholder lines, so nothing shifts when they arrive.
+    box.classList.toggle('is-loading', !s && S.status === 'loading');
+    if (!s) { box.append(skStats()); return; }
+    var cards = [
+      ['Projects', String(s.projects), 'on this board'],
+      ['Channels', String(s.channels), 'across all projects'],
+      ['Held now', String(s.held), s.held && s.until > Date.now() ? 'next release ' + clock(s.until) : 'nothing claimed'],
+      ['Done', String(s.done), 'out of ' + s.total + ' tasks']
+    ];
+    box.append(h('ul', { class: 'stats' }, cards.map(function (c) {
+      var val = h('span', { class: 'stat-value', text: c[1] }), to = Number(c[1]), from = S.shown.stat[c[0]];
+      S.shown.stat[c[0]] = to;
+      if (from === undefined) from = 0;
+      if (from !== to) tween(val, from, to);
+      return h('li', { class: 'stat' },
+        val,
+        h('span', { class: 'stat-label', text: c[0] }),
+        h('span', { class: 'stat-sub', text: c[2] }));
+    })));
+  }
+
+  // ---- charts ----------------------------------------------------------
+  var MIX = [
+    ['claimed', 'In progress', 'open'], ['ready', 'Ready', 'open'], ['review', 'Needs you', 'review'],
+    ['waiting', 'Waiting', 'open'], ['blocked', 'Blocked', 'open'],
+    ['completed', 'Done', 'closed'], ['failed', 'Failed', 'closed'], ['canceled', 'Canceled', 'closed']
+  ];
+  var DAYS = 7;
+  function setFilter(f) {
+    S.filter = f;
+    var l = items();
+    if (S.selected && !l.some(function (x) { return x.id === S.selected; })) S.selected = narrow.matches ? null : (l[0] ? l[0].id : null);
+    sync();
+  }
+  function dayKey(d) { return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+  function mixPanel() {
+    var counts = {};
+    pool().forEach(function (t) { var k = statusKey(t); counts[k] = (counts[k] || 0) + 1; });
+    var rows = MIX.filter(function (m) { return counts[m[0]]; });
+    var needs = counts.review || 0;
+    var sub = needs ? needs + (needs === 1 ? ' task needs' : ' tasks need') + ' you.' : 'Nothing needs you right now.';
+    var segs = rows.map(function (m) {
+      // A segment grows from its last shown size, or from nothing on the first view.
+      var to = counts[m[0]], from = S.shown.seg[m[0]];
+      S.shown.seg[m[0]] = to;
+      if (from === undefined) from = 0;
+      var grow = motion() && from !== to;
+      var seg = h('button', {
+        type: 'button', class: 'seg s-' + m[0], style: 'flex-grow:' + (grow ? from : to),
+        title: m[1] + ': ' + counts[m[0]], 'aria-label': m[1] + ', ' + counts[m[0]] + '. Show in list.',
+        onclick: function () { setFilter(m[2]); }
+      });
+      if (grow) later(function () { seg.style.flexGrow = String(to); });
+      return seg;
+    });
+    var legend = rows.map(function (m) {
+      return h('li', null, h('button', { type: 'button', class: 'key', onclick: function () { setFilter(m[2]); } },
+        h('span', { class: 'dot s-' + m[0] }), m[1], h('span', { class: 'key-n', text: String(counts[m[0]]) })));
+    });
+    return h('div', { class: 'chart' },
+      h('h2', { class: 'chart-q', text: 'Where do tasks stand?' }),
+      h('p', { class: 'chart-sub', text: sub }),
+      h('div', { class: 'mix', role: 'group', 'aria-label': 'Task count by status' }, segs),
+      h('ul', { class: 'legend' }, legend));
+  }
+  function dayPanel() {
+    var days = [], idx = {}, i, d, today = new Date();
+    today.setHours(0, 0, 0, 0);
+    for (i = DAYS - 1; i >= 0; i--) {
+      d = new Date(today); d.setDate(today.getDate() - i);
+      idx[dayKey(d)] = days.length; days.push({ date: d, n: 0 });
+    }
+    var older = 0;
+    pool().forEach(function (t) {
+      var c = new Date(t.createdAt);
+      if (isNaN(c)) return;
+      var k = dayKey(c);
+      if (k in idx) days[idx[k]].n++; else older++;
+    });
+    var max = days.reduce(function (m, x) { return Math.max(m, x.n); }, 0);
+    var recent = days.reduce(function (s, x) { return s + x.n; }, 0);
+    var fmt = function (x) { return x.toLocaleDateString([], { month: 'short', day: 'numeric' }); };
+    var bars = days.map(function (x, i) {
+      var pct = max ? Math.round((x.n / max) * 100) : 0, to = x.n ? Math.max(pct, 6) : 0, from = S.shown.day[i];
+      S.shown.day[i] = to;
+      if (from === undefined) from = 0;
+      var grow = motion() && to > 0 && from !== to;
+      var bar = h('span', { class: 'day-bar' + (x.n ? '' : ' is-zero'), style: x.n ? 'height:' + (grow ? from : to) + '%' : null });
+      if (grow) later(function () { bar.style.height = to + '%'; });
+      return h('li', { class: 'day', title: fmt(x.date) + ': ' + x.n + (x.n === 1 ? ' task' : ' tasks') },
+        h('span', { class: 'day-n', text: x.n ? String(x.n) : '' }),
+        bar);
+    });
+    var sub = recent + (recent === 1 ? ' task' : ' tasks') + ' created in the last ' + DAYS + ' days' + (older ? ', ' + older + ' earlier.' : '.');
+    return h('div', { class: 'chart' },
+      h('h2', { class: 'chart-q', text: 'How many tasks were created each day?' }),
+      h('p', { class: 'chart-sub', text: sub }),
+      h('ul', { class: 'days', role: 'img', 'aria-label': sub }, bars),
+      h('ul', { class: 'days-axis', 'aria-hidden': 'true' }, days.map(function (x, n) {
+        var last = n === days.length - 1;
+        return h('li', { class: last ? 'is-today' : null, text: last ? 'Today' : x.date.toLocaleDateString([], { weekday: 'short' }) });
+      })));
+  }
+  function renderCharts() {
+    var box = $('#charts');
+    box.replaceChildren();
+    var ready = S.freshAt || pool().length;
+    box.classList.toggle('is-loading', !ready && S.status === 'loading');
+    if (!ready) { box.append(skMix(), skDays()); return; }
+    box.append(mixPanel(), dayPanel());
+  }
+
+  function renderNotice() {
+    var n = $('#notice'), msg = '';
+    if (!n) return;
+    if (S.err) msg = S.err;
+    else if (S.freshAt && Date.now() - S.freshAt > FRESH_MS) msg = 'Updated ' + clock(S.freshAt) + '. Refresh for the latest.';
+    n.textContent = msg;
+    n.hidden = !msg;
+  }
+
+  function renderFilters() {
+    var defs = [['open', 'Open'], ['review', 'Needs you'], ['closed', 'Closed'], ['all', 'All']];
+    filterBtns.forEach(function (b, i) {
+      var f = defs[i][0];
+      b.replaceChildren(defs[i][1], h('span', { class: 'count', text: String(count(f)) }));
+      b.setAttribute('aria-pressed', S.filter === f ? 'true' : 'false');
+    });
+    if (tabGroup) placePill();
+  }
+
+  function rowEl(t) {
+    var meta = [];
+    meta.push(h('span', { class: 'mono', text: t.channel }));
+    var until = t.state === 'claimed' && t.claim && Date.parse(t.claim.until);
+    if (until) meta.push(leaseEl(until, false));
+    // A row that changed on the last refresh gets a short tint. The negative delay lets a rebuilt row carry on from where it was.
+    var age = S.changed[t.id] ? Date.now() - S.changed[t.id] : 99999, flash = age < 1800;
+    if (t.labels.stage) meta.push(h('span', { text: t.labels.stage }));
+    if (t.replies) meta.push(h('span', { text: t.replies + (t.replies === 1 ? ' reply' : ' replies') }));
+    meta.push(h('span', { text: rel(t.createdAt), title: abs(t.createdAt) }));
+    var chipCls = 'chip' + (isReview(t) ? ' review' : (t.state === 'failed' ? ' failed' : ''));
+    var btn = h('button', {
+      class: 'row' + (isReview(t) ? ' is-review' : '') + (flash ? ' is-changed' : ''), type: 'button',
+      style: flash ? 'animation-delay:-' + age + 'ms' : null,
+      'data-id': t.id, 'aria-current': S.selected === t.id ? 'true' : 'false',
+      onclick: function () { select(t.id); }
+    },
+      h('span', { class: 'ico s-' + statusKey(t) }, icon(statusKey(t) === 'review' ? 'blocked' : t.state)),
+      h('span', null, h('span', { class: 'row-text', text: t.title }), t.desc ? h('span', { class: 'row-desc', text: t.desc }) : null, h('span', { class: 'row-meta' }, meta)),
+      showChip(t) ? h('span', { class: chipCls, text: stateLabel(t) }) : null
+    );
+    return h('li', null, btn);
+  }
+
+  function skeletonEl() {
+    var rows = [];
+    for (var i = 0; i < 4; i++) {
+      rows.push(h('li', { class: 'sk-row', 'aria-hidden': 'true' }, h('span', { class: 'sk-dot' }),
+        h('span', null, h('span', { class: 'sk-bar' }), h('span', { class: 'sk-bar short' }))));
+    }
+    return h('div', { class: 'skeleton', role: 'status', 'aria-busy': 'true' },
+      h('span', { class: 'sr-only', text: 'Loading tasks' }), h('ul', { class: 'rows' }, rows));
+  }
+  function errorEl() {
+    var box = h('div', { class: 'empty' }, h('strong', { text: "Couldn't load tasks" }), S.err || 'Try again in a moment.');
+    if (mcp && refreshBtn) {
+      var holder = h('div', { class: 'empty-action' });
+      var again = Hibatillah.Button(holder, { children: 'Try again' });
+      again.addEventListener('click', function () { refreshBtn.click(); });
+      box.append(holder);
+    }
+    return box;
+  }
+
+  function renderList() {
+    var box = $('#list'), list = items();
+    // Rebuilding the list drops focus, so remember which row had it and give it back afterwards.
+    var ae = document.activeElement;
+    var keep = ae && ae.classList && ae.classList.contains('row') ? ae.getAttribute('data-id') : null;
+    box.replaceChildren();
+    if (!list.length && !pool().length && S.status === 'loading') { box.append(skeletonEl()); return; }
+    if (!list.length && !pool().length && S.status === 'error') { box.append(errorEl()); return; }
+    if (!list.length) {
+      var EMPTY = {
+        open: ['No open tasks', 'Tasks you add to a project channel show up here until they are done.'],
+        review: ['Nothing needs you', 'A task the agent blocks for approval or an answer shows up here.'],
+        closed: ['No closed tasks yet', 'Finished and canceled tasks show up here.'],
+        all: ['No tasks on the board', 'Create tasks in a project channel and they list here.']
+      };
+      var msg = EMPTY[S.filter] || EMPTY.all;
+      var scoped = S.project !== 'all' || S.channel !== 'all';
+      box.append(h('div', { class: 'empty' },
+        h('strong', { text: S.query ? 'No tasks match your search' : (scoped ? 'No tasks in ' + (S.channel !== 'all' ? S.channel : S.project) : msg[0]) }),
+        S.query ? 'Try other words, or clear the search.' : (scoped ? 'Try another filter, or choose All projects or All channels.' : msg[1])));
+      return;
+    }
+    var groups = [], idx = {}, rest = list;
+    if (S.filter === 'open') {
+      var busy = list.filter(function (t) { return t.state === 'claimed'; });
+      rest = list.filter(function (t) { return t.state !== 'claimed'; });
+      if (busy.length) groups.push({ name: 'In progress', tasks: busy });
+    }
+    rest.forEach(function (t) {
+      var p = project(t);
+      if (!(p in idx)) { idx[p] = groups.length; groups.push({ name: p, tasks: [] }); }
+      groups[idx[p]].tasks.push(t);
+    });
+    groups.forEach(function (g) {
+      box.append(h('section', { class: 'group' },
+        h('ul', { class: 'rows' },
+          h('li', null, h('h2', { class: 'group-head' }, g.name, h('span', { text: String(g.tasks.length) }))),
+          g.tasks.map(rowEl))));
+    });
+    if (keep) {
+      var el = box.querySelector('.row[data-id="' + (window.CSS && CSS.escape ? CSS.escape(keep) : keep) + '"]');
+      if (el) el.focus({ preventScroll: true });
+    }
+  }
+
+  // ---- detail: rich text, collapsing and tabs ----------------------------
+  // Everything the person toggles is kept here, so a re-render does not undo it.
+  var UI = { open: {}, over: {}, tab: null, full: false, refocus: false };
+
+  // Inline: `code`, **bold**, [text](https://...) and bare https:// links. Everything else stays plain text.
+  var INLINE = /`([^`\n]+)`|\*\*([^*\n]+)\*\*|\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)|(https?:\/\/[^\s<>)]+)/g;
+  function link(href, label) { return h('a', { href: href, target: '_blank', rel: 'noopener noreferrer', text: label }); }
+  function inline(text) {
+    var out = [], last = 0, m;
+    INLINE.lastIndex = 0;
+    while ((m = INLINE.exec(text))) {
+      var end = m.index + m[0].length;
+      if (m.index > last) out.push(text.slice(last, m.index));
+      if (m[1] != null) out.push(h('code', { text: m[1] }));
+      else if (m[2] != null) out.push(h('strong', { text: m[2] }));
+      else if (m[3] != null) out.push(link(m[4], m[3]));
+      else {
+        var u = m[5].replace(/[.,;:!?]+$/, '');
+        out.push(link(u, u));
+        end = m.index + u.length;
+        INLINE.lastIndex = end;
+      }
+      last = end;
+    }
+    if (last < text.length) out.push(text.slice(last));
+    return out;
+  }
+  function lines(text) {
+    var out = [];
+    text.split('\n').forEach(function (ln, i) { if (i) out.push(h('br')); out.push(inline(ln)); });
+    return out;
+  }
+  function copyText(btn, text) {
+    try {
+      navigator.clipboard.writeText(text).then(function () { flash(btn, 'Copied'); }, function () { flash(btn, "Couldn't copy"); });
+    } catch (e) { flash(btn, "Couldn't copy"); }
+  }
+  function codeBlock(text) {
+    var btn = h('button', { class: 'code-copy', type: 'button', text: 'Copy', 'aria-label': 'Copy code' });
+    btn.addEventListener('click', function () { copyText(btn, text); });
+    return h('div', { class: 'codeblock' }, btn, h('pre', { tabindex: '0' }, h('code', { text: text })));
+  }
+  // A small markdown subset: paragraphs, headings, lists, quotes and code fences. Built as DOM nodes, never as HTML.
+  function md(text) {
+    var root = h('div', { class: 'md' });
+    var src = String(text || '').replace(/\r\n?/g, '\n').split('\n'), i = 0, buf = [], m;
+    function para() { if (buf.length) root.append(h('p', null, lines(buf.join('\n')))); buf = []; }
+    while (i < src.length) {
+      var ln = src[i];
+      if (/^\s*```/.test(ln)) {
+        para();
+        var code = [];
+        i++;
+        while (i < src.length && !/^\s*```/.test(src[i])) code.push(src[i++]);
+        i++;
+        root.append(codeBlock(code.join('\n')));
+      } else if (!ln.trim()) {
+        para(); i++;
+      } else if ((m = /^\s{0,3}#{1,6}\s+(.*)$/.exec(ln))) {
+        para(); root.append(h('p', { class: 'md-h' }, inline(m[1]))); i++;
+      } else if (/^\s*(?:[-*+]|\d+[.)])\s+/.test(ln)) {
+        para();
+        var ordered = /^\s*\d/.test(ln), items = [];
+        while (i < src.length && (m = /^\s*(?:[-*+]|\d+[.)])\s+(.*)$/.exec(src[i]))) { items.push(h('li', null, inline(m[1]))); i++; }
+        root.append(h(ordered ? 'ol' : 'ul', null, items));
+      } else if (/^\s*>/.test(ln)) {
+        para();
+        var q = [];
+        while (i < src.length && /^\s*>/.test(src[i])) q.push(src[i++].replace(/^\s*>\s?/, ''));
+        root.append(h('blockquote', null, lines(q.join('\n'))));
+      } else {
+        buf.push(ln); i++;
+      }
+    }
+    para();
+    return root;
+  }
+
+  // Long text shows its first lines with Show more. The button appears only when the text really overflows.
+  function clamp(key, node, nlines, def) {
+    var open = UI.open[key] !== undefined ? UI.open[key] : def;
+    var body = h('div', { class: 'clamp-body' }, node);
+    var wrap = h('div', { class: 'clamp' + (open ? '' : ' is-clamped') + (UI.over[key] ? ' is-over' : ''), style: '--lines:' + nlines }, body);
+    var btn = h('button', { class: 'more', type: 'button', 'aria-expanded': open ? 'true' : 'false', hidden: UI.over[key] !== true, text: open ? 'Show less' : 'Show more' });
+    btn.addEventListener('click', function () {
+      var show = wrap.classList.contains('is-clamped');
+      UI.open[key] = show;
+      wrap.classList.toggle('is-clamped', !show);
+      btn.textContent = show ? 'Show less' : 'Show more';
+      btn.setAttribute('aria-expanded', show ? 'true' : 'false');
+    });
+    wrap.append(btn);
+    later(function () {
+      if (!body.getClientRects().length) return; // hidden right now, so nothing to measure
+      var lh = parseFloat(getComputedStyle(body).lineHeight) || 22;
+      var over = body.scrollHeight > nlines * lh + 2;
+      UI.over[key] = over;
+      btn.hidden = !over;
+      wrap.classList.toggle('is-over', over);
+    });
+    return wrap;
+  }
+
+  // A task this one waits for: its title, project and channel, and a click opens its detail.
+  function depEl(id) {
+    var d = pool().filter(function (x) { return x.id === id; })[0];
+    if (!d) {
+      return h('li', null, h('div', { class: 'dep-missing' },
+        h('span', { text: 'Not on this board view' }), h('span', { class: 'mono', text: id })));
+    }
+    var btn = h('button', { class: 'row dep', type: 'button', onclick: function () { openTask(id); } },
+      h('span', { class: 'ico s-' + statusKey(d) }, icon(statusKey(d) === 'review' ? 'blocked' : d.state)),
+      h('span', null, h('span', { class: 'row-text', text: d.title }),
+        h('span', { class: 'row-meta' }, h('span', { text: project(d) + ' \u00b7 ' + d.channel }), h('span', { text: stateLabel(d) }))));
+    return h('li', null, btn);
+  }
+  // Open a task from a link. If the current filters hide it, clear them so it shows in the list too.
+  function openTask(id) {
+    if (!items().some(function (x) { return x.id === id; })) {
+      S.filter = 'all'; S.project = 'all'; S.channel = 'all'; S.query = '';
+      if (searchInp) searchInp.value = '';
+    }
+    select(id);
+    var row = document.querySelector('.row[data-id="' + id + '"]');
+    if (row && row.scrollIntoView) row.scrollIntoView({ block: 'nearest' });
+  }
+
+  // The result, block reason or failure note of a task that is not waiting on the person.
+  function outcome(t) {
+    if (isReview(t)) return null;
+    if (t.state === 'blocked' && t.blocked) return ['Blocked', t.blocked.reason || 'No reason was given.'];
+    if (t.state === 'completed' && t.result) return ['Result', t.result];
+    if ((t.state === 'canceled' || t.state === 'failed') && t.reason) return [t.state === 'failed' ? 'Why it failed' : 'Why it was canceled', t.reason];
+    return null;
+  }
+  function replyCount(t) { return t.sample ? (t.thread || []).length : t.replies; }
+  function defaultTab(t) {
+    if (isReview(t) && t.blocked.kind === 'needs_input') return 'thread'; // the question is usually in the thread
+    var hasOverview = t.desc || outcome(t) || (t.needs && t.needs.length);
+    return !hasOverview && replyCount(t) ? 'thread' : 'overview';
+  }
+
+  function overviewPanel(t) {
+    var panel = h('div', { class: 'panel', role: 'tabpanel' });
+    if (t.desc) panel.append(h('section', { class: 'blk' }, h('h3', { class: 'blk-h', text: 'Description' }), clamp('d:' + t.id, md(t.desc), 4, false)));
+    var o = outcome(t);
+    if (o) panel.append(h('section', { class: 'blk' }, h('h3', { class: 'blk-h', text: o[0] }), clamp('o:' + t.id, md(o[1]), 5, false)));
+    if (t.needs && t.needs.length) {
+      panel.append(h('section', { class: 'blk' }, h('h3', { class: 'blk-h', text: 'Waits for ' + t.needs.length + (t.needs.length === 1 ? ' task' : ' tasks') }),
+        h('ul', { class: 'dep-list' }, t.needs.map(depEl))));
+    }
+    if (!panel.childNodes.length) panel.append(h('p', { class: 'muted', text: 'This task has no description, result or dependencies.' }));
+    return panel;
+  }
+
+  function emptyReplies() {
+    return h('div', { class: 'ui-empty' },
+      h('div', { class: 'ui-empty-media' }, icon('reply')),
+      h('p', { class: 'ui-empty-title', text: 'No replies yet' }),
+      h('p', { class: 'ui-empty-desc', text: 'Notes the agent posts while it works on this task show up here.' }));
+  }
+
+  function threadPanel(t) {
+    var panel = h('div', { class: 'panel', role: 'tabpanel' });
+    var st = S.threads[t.id], replies = t.sample ? t.thread : (st && st.replies);
+    if (!t.sample && (!st || st.loading)) { panel.append(t.replies ? h('p', { class: 'muted', text: 'Loading thread\u2026' }) : emptyReplies()); return panel; }
+    if (!t.sample && st && st.error) { panel.append(h('p', { class: 'muted', text: "Couldn't load the thread. Try Refresh." })); return panel; }
+    if (!replies || !replies.length) { panel.append(emptyReplies()); return panel; }
+    function rkey(r, i) { return 'r:' + t.id + ':' + (r.id || 'i' + i); }
+    var order = replies.map(function (r, i) { return i; });
+    order.reverse(); // newest first
+    // Every reply starts collapsed to a short preview.
+    panel.append(h('ul', { class: 'thread' }, order.map(function (i) {
+      var r = replies[i], name = who(r.author);
+      return h('li', { class: 'reply' },
+        h('div', { class: 'reply-by' },
+          h('span', { class: 'avatar', 'aria-hidden': 'true', text: name.charAt(0).toUpperCase() }),
+          h('b', { text: name }), h('span', { text: rel(r.createdAt), title: abs(r.createdAt) })),
+        clamp(rkey(r, i), md(r.text), 3, false));
+    })));
+    return panel;
+  }
+
+  function renderDetail() {
+    var box = $('#detail');
+    var t = pool().filter(function (x) { return x.id === S.selected; })[0];
+    box.replaceChildren();
+    if (!t) {
+      S.detailId = null;
+      var none = items().length === 0;
+      var hint = h('div', { class: 'detail-empty' },
+        h('span', { class: 'ico' }, icon('ready')),
+        h('p', { class: 'muted', text: none
+          ? (S.status === 'loading' && !pool().length ? 'Loading tasks.' : (S.status === 'error' && !pool().length ? 'There is nothing to show until the board loads.' : 'Nothing matches this filter yet. Change the filter or channel to find a task.'))
+          : 'Select a task to see its status and thread.' }));
+      var emptyCard = h('div');
+      Hibatillah.Card(emptyCard, { title: none ? 'No tasks to show' : 'No task selected', description: 'Details appear here', children: hint });
+      emptyCard.querySelector('.hib-card').classList.add('is-empty');
+      box.append(emptyCard);
+      return;
+    }
+    var enter = S.detailId !== t.id; // only a newly selected task fades in, not every re-render
+    S.detailId = t.id;
+    var tab = UI.tab || defaultTab(t); // the tab the person chose stays when they switch tasks
+    var n = replyCount(t);
+
+    // Header: stays in view while the body scrolls.
+    var chipCls = 'chip' + (isReview(t) ? ' review' : (t.state === 'failed' ? ' failed' : ''));
+    var p = project(t);
+    var head = h('div', { class: 'detail-head' },
+      h('h2', { class: 'detail-title', text: t.title }),
+      h('div', { class: 'detail-channel mono', text: t.channel }),
+      h('div', { class: 'detail-meta' },
+        h('span', { class: chipCls, text: stateLabel(t) }),
+        t.sample ? h('span', { class: 'chip sample', text: 'Sample' }) : null,
+        t.channel.indexOf(p) < 0 ? h('span', { text: p }) : null,
+        t.labels.stage ? h('span', { text: t.labels.stage }) : null,
+        t.state === 'claimed' && t.claim && t.claim.until ? leaseEl(Date.parse(t.claim.until), false) : null,
+        h('span', { text: rel(t.createdAt), title: abs(t.createdAt) })));
+    if (isReview(t)) {
+      head.append(h('div', { class: 'callout' },
+        h('b', { text: t.blocked.kind === 'needs_input' ? 'Waiting for your answer' : 'Waiting for your review' }),
+        clamp('c:' + t.id, md(t.blocked.reason || 'No reason was given.'), 3, false)));
+    }
+
+    // Tabs on the left, actions on the right.
+    function mk(key, label) {
+      var on = tab === key;
+      var b = h('button', { class: 'dtab', type: 'button', role: 'tab', 'aria-selected': on ? 'true' : 'false', tabindex: on ? '0' : '-1', text: label });
+      function go(k) { UI.tab = k; UI.refocus = true; renderDetail(); }
+      b.addEventListener('click', function () { if (!on) go(key); });
+      b.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); go(key === 'overview' ? 'thread' : 'overview'); }
+      });
+      return b;
+    }
+    var tabList = h('div', { class: 'dtab-list', role: 'tablist', 'aria-label': 'Task sections' },
+      mk('overview', 'Overview'), mk('thread', 'Thread' + (n ? ' \u00b7 ' + n : '')));
+    var actions = h('div', { class: 'dtab-actions' });
+    if (!t.sample) {
+      var copyHolder = h('span');
+      var copy = Hibatillah.Button(copyHolder, { children: 'Copy ID' });
+      copy.addEventListener('click', function () { copyText(copy, t.id); });
+      actions.append(copyHolder);
+    }
+    if (!narrow.matches) {
+      var fullHolder = h('span');
+      var full = Hibatillah.Button(fullHolder, { children: UI.full ? 'Close full view' : 'Full view' });
+      full.addEventListener('click', function () { UI.full = !UI.full; sync(); });
+      actions.append(fullHolder);
+    }
+
+    var card = h('section', { class: 'detail-card' + (enter ? ' enter' : ''), 'aria-label': 'Task detail' },
+      head, h('div', { class: 'dtabs' }, tabList, actions),
+      h('div', { class: 'detail-scroll' }, tab === 'thread' ? threadPanel(t) : overviewPanel(t)));
+
+    var back = h('div', { class: 'back-slot' });
+    var backBtn = Hibatillah.Button(back, { children: 'Back to list' });
+    backBtn.addEventListener('click', function () { S.selected = null; sync(); window.scrollTo(0, S.listY || 0); });
+    box.append(back, card);
+    if (UI.refocus) {
+      UI.refocus = false;
+      var sel = card.querySelector('.dtab[aria-selected="true"]');
+      if (sel) sel.focus({ preventScroll: true });
+    }
+  }
+
+  function flash(btn, text) {
+    var old = btn.textContent;
+    btn.textContent = text;
+    setTimeout(function () { btn.textContent = old; }, 1400);
+  }
+
+  function sync() {
+    $('#layout').classList.toggle('show-detail', !!S.selected && narrow.matches);
+    $('#layout').classList.toggle('is-full', !!(UI.full && S.selected && !narrow.matches));
+    renderProjects(); renderChannels(); renderSummary(); renderInsights(); renderCharts(); renderNotice(); renderFilters(); renderList(); renderDetail();
+  }
+
+  function select(id) {
+    if (narrow.matches) S.listY = window.scrollY;
+    S.selected = id;
+    var t = pool().filter(function (x) { return x.id === id; })[0];
+    if (t && !t.sample && mcp && !S.threads[id]) loadThread(id);
+    sync();
+    if (narrow.matches) window.scrollTo(0, 0);
+  }
+
+  // ---- live data -------------------------------------------------------
+  function parse(p) {
+    if (typeof p === 'string') { try { return JSON.parse(p); } catch (e) { return null; } }
+    return p;
+  }
+
+  function loadThread(id) {
+    S.threads[id] = { loading: true };
+    mcp.callTool(SERVER, 'get_board_thread', { teamId: TEAM, messageId: id, latest: 50 }).then(function (res) {
+      var p = parse(res.payload) || {};
+      S.threads[id] = { replies: p.replies || [] };
+    }, function (e) {
+      S.threads[id] = { error: (e && e.code) || 'error' };
+    }).then(function () { if (S.selected === id) renderDetail(); });
+  }
+
+  // Flag tasks whose revision or state changed since the last load, and tasks created in the last 3 minutes.
+  function markChanges() {
+    var sig = {}, now = Date.now(), prev = S.prevSig;
+    S.live.forEach(function (t) {
+      sig[t.id] = t.revision + ':' + t.state;
+      if (!prev) return;
+      var isNew = !(t.id in prev) && now - (Date.parse(t.createdAt) || 0) < 180000;
+      if (isNew || (t.id in prev && prev[t.id] !== sig[t.id])) S.changed[t.id] = now;
+    });
+    Object.keys(S.changed).forEach(function (id) { if (now - S.changed[id] > 5000) delete S.changed[id]; });
+    S.prevSig = sig;
+  }
+  function setTasks(raw) {
+    S.live = raw.filter(function (it) { return !(it.message && it.message.deleted); }).map(normalize);
+    markChanges();
+    try { var st = stats(); st.team = TEAM; localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* storage can be unavailable */ }
+  }
+  // The board returns at most PAGE tasks per call, oldest first, so walk the cursor to reach the newest.
+  function more(acc, cursor, gen, n, show) {
+    if (!mcp) return;
+    mcp.callTool(SERVER, 'list_board_tasks', { teamId: TEAM, state: 'all', limit: PAGE, after: cursor }, { cache: CACHE }).then(function (res) {
+      if (gen !== S.gen) return;
+      var p = parse(res.payload) || {};
+      var next = p.tasks || [];
+      acc = acc.concat(next);
+      var last = !(next.length >= PAGE && p.cursor) || n + 1 >= MAX_PAGES;
+      if (last || show) { setTasks(acc); sync(); }
+      if (!last) more(acc, p.cursor, gen, n + 1, show);
+    }, function () {
+      if (gen !== S.gen) return;
+      S.err = 'Some tasks did not load. Try Refresh.';
+      renderNotice();
+    });
+  }
+
+  function onEvent(ev) {
+    if (ev.type === 'data') {
+      var p = parse(ev.result && ev.result.payload);
+      if (!p || !Array.isArray(p.tasks)) {
+        S.err = "The board returned data this page can't read. Try Refresh.";
+        S.status = S.live.length ? 'ok' : 'error';
+      } else {
+        var gen = ++S.gen, paged = p.tasks.length >= PAGE && !!p.cursor;
+        if (!paged || !S.live.length) setTasks(p.tasks);
+        S.status = 'ok'; S.err = null;
+        S.freshAt = (ev.result.cache && ev.result.cache.storedAt) || Date.now();
+        if (paged) more(p.tasks, p.cursor, gen, 1, !S.live.length || S.live.length <= PAGE);
+      }
+    } else {
+      var code = (ev.error && ev.error.code) || 'upstream_error';
+      if (AUTHZ.indexOf(code) > -1) {
+        S.live = []; S.status = 'error';
+        S.err = code === 'needs_reauth' ? 'Vercel needs to reconnect. Open claude.ai Settings, Connectors, reconnect Vercel, then refresh.'
+          : 'This page cannot read your Vercel Board. Check that Vercel is connected in claude.ai Settings, Connectors.';
+      } else {
+        S.err = "The board didn't respond. " + (S.live.length ? 'Showing the last result.' : 'Try Refresh.');
+        if (!S.live.length) S.status = 'error';
+      }
+    }
+    if (S.selected && !pool().some(function (x) { return x.id === S.selected; })) S.selected = null;
+    if (!S.selected && !narrow.matches) autoSelect();
+    sync();
+  }
+
+  function autoSelect() { var l = items(); if (l.length) S.selected = l[0].id; }
+
+  function connect() {
+    if (!(window.claude && window.claude.use)) { offline(); return; }
+    window.claude.use('mcp').then(function (m) {
+      if (!m) { offline(); return; }
+      mcp = m;
+      findTeams();
+    }, offline);
+  }
+  var unwatch = null, teamSel = null;
+  function watchBoard() {
+    if (unwatch) unwatch();
+    S.gen++; S.live = []; S.status = 'loading'; S.err = null; S.freshAt = null;
+    S.threads = {}; S.selected = null; S.project = 'all'; S.channel = 'all';
+    if (S.cache && S.cache.team !== TEAM) S.cache = null; // this team's saved numbers stay, so the card does not blink
+    S.prevSig = null; S.changed = {}; S.shown = { stat: {}, seg: {}, day: {} }; S.detailId = null;
+    sync();
+    unwatch = mcp.watchTool(SERVER, 'list_board_tasks', listInput(), onEvent, { cache: CACHE, refetchInterval: FRESH_MS });
+  }
+  function renderTeams() {
+    var slot = $('#team-slot');
+    slot.hidden = TEAMS.length < 2; // one team needs no picker
+    if (TEAMS.length < 2) return;
+    if (!teamSel) {
+      teamSel = h('select', { class: 'hib-input', 'aria-label': 'Vercel team' });
+      slot.append(teamSel);
+      teamSel.addEventListener('change', function () {
+        TEAM = teamSel.value;
+        try { localStorage.setItem(TEAM_KEY, TEAM); } catch (e) { /* storage can be unavailable */ }
+        watchBoard();
+      });
+    }
+    teamSel.replaceChildren.apply(teamSel, TEAMS.map(function (t) { return h('option', { value: t.id, text: t.name || t.slug || t.id }); }));
+    teamSel.value = TEAM;
+  }
+  function findTeams() {
+    mcp.callTool(SERVER, 'list_teams', {}, { cache: CACHE }).then(function (res) {
+      var p = parse(res.payload) || {};
+      TEAMS = ((p.result && p.result.teams) || p.teams || []).filter(function (t) { return t && t.id; });
+      if (!TEAMS.length) {
+        S.status = 'error';
+        S.err = 'No Vercel team found for this account. Check that Vercel is connected in claude.ai Settings, Connectors.';
+        sync();
+        return;
+      }
+      var saved = null;
+      try { saved = localStorage.getItem(TEAM_KEY); } catch (e) { /* storage can be unavailable */ }
+      TEAM = (TEAMS.filter(function (t) { return t.id === saved; })[0] || TEAMS[0]).id;
+      try { localStorage.setItem(TEAM_KEY, TEAM); } catch (e) { /* storage can be unavailable */ }
+      renderTeams();
+      refreshBtn.disabled = false;
+      watchBoard();
+    }, function (e) { onEvent({ type: 'error', error: e }); });
+  }
+  function offline() {
+    S.status = 'error';
+    S.err = 'This view cannot reach your Vercel connector. Open it in claude.ai with Vercel connected.';
+    sync();
+  }
+
+  // ---- boot ------------------------------------------------------------
+  var refreshBtn = Hibatillah.Button($('#refresh-slot'), { children: 'Refresh', icon: 'refresh', variant: 'primary', disabled: true });
+  var spinning = false;
+  refreshBtn.addEventListener('click', function () {
+    if (!mcp || !TEAM) return;
+    if (spinning) return;
+    spinning = true;
+    var t0 = Date.now();
+    refreshBtn.classList.add('is-spinning');
+    refreshBtn.setAttribute('aria-busy', 'true');
+    S.threads = {};
+    var inv = mcp.invalidate(SERVER, 'list_board_tasks', listInput()).catch(function () {});
+    inv.then(function () {
+      setTimeout(function () {
+        spinning = false;
+        refreshBtn.classList.remove('is-spinning');
+        refreshBtn.removeAttribute('aria-busy');
+      }, Math.max(0, 500 - (Date.now() - t0)));
+    });
+    inv.then(function () {
+      if (S.selected) { var id = S.selected, t = pool().filter(function (x) { return x.id === id; })[0]; if (t && !t.sample) loadThread(id); }
+    });
+  });
+
+  filterGroup = Hibatillah.ButtonGroup($('#filter-slot'), {
+    label: 'Filter tasks',
+    buttons: [{ children: 'Open' }, { children: 'Needs you' }, { children: 'Closed' }, { children: 'All' }]
+  });
+  filterBtns = Array.prototype.slice.call(filterGroup.querySelectorAll('button'));
+  // A highlight that slides to the active tab. If it cannot be placed, the tabs keep their plain pressed style.
+  tabGroup = filterBtns[0].parentNode;
+  tabPill = h('span', { class: 'tab-pill', 'aria-hidden': 'true' });
+  tabGroup.prepend(tabPill);
+  function placePill(instant) {
+    var on = filterBtns.filter(function (b) { return b.getAttribute('aria-pressed') === 'true'; })[0];
+    if (!on || !on.offsetWidth) { tabGroup.classList.remove('has-pill'); return; }
+    tabPill.style.transition = instant || !motion() ? 'none' : '';
+    tabPill.style.width = on.offsetWidth + 'px';
+    tabPill.style.transform = 'translateX(' + on.offsetLeft + 'px)';
+    tabGroup.classList.add('has-pill');
+  }
+  if (window.ResizeObserver) new ResizeObserver(function () { placePill(true); }).observe(tabGroup);
+  ['open', 'review', 'closed', 'all'].forEach(function (f, i) {
+    filterBtns[i].addEventListener('click', function () {
+      S.filter = f;
+      var l = items();
+      if (S.selected && !l.some(function (x) { return x.id === S.selected; })) S.selected = narrow.matches ? null : (l[0] ? l[0].id : null);
+      sync();
+    });
+  });
+
+  var searchInp = h('input', { class: 'hib-input', type: 'search', placeholder: 'Search tasks', 'aria-label': 'Search tasks by title or description', autocomplete: 'off', 'aria-keyshortcuts': '/' });
+  $('#search-slot').append(searchInp);
+  searchInp.addEventListener('input', function () {
+    S.query = searchInp.value.trim().toLowerCase();
+    var l = items();
+    if (S.selected && !l.some(function (x) { return x.id === S.selected; })) S.selected = narrow.matches ? null : (l[0] ? l[0].id : null);
+    sync();
+  });
+
+  projectSel = h('select', { class: 'hib-input', 'aria-label': 'Filter by project' });
+  $('#project-slot').append(projectSel);
+  projectSel.addEventListener('change', function () {
+    S.project = projectSel.value;
+    S.channel = 'all';
+    var l = items();
+    if (S.selected && !l.some(function (x) { return x.id === S.selected; })) S.selected = narrow.matches ? null : (l[0] ? l[0].id : null);
+    sync();
+  });
+
+  channelSel = h('select', { class: 'hib-input', 'aria-label': 'Filter by channel' });
+  $('#channel-slot').append(channelSel);
+  channelSel.addEventListener('change', function () {
+    S.channel = channelSel.value;
+    var l = items();
+    if (S.selected && !l.some(function (x) { return x.id === S.selected; })) S.selected = narrow.matches ? null : (l[0] ? l[0].id : null);
+    sync();
+  });
+
+  try {
+    S.cache = JSON.parse(localStorage.getItem(KEY));
+    if (S.cache && S.cache.team !== localStorage.getItem(TEAM_KEY)) S.cache = null; // numbers from another team are not shown
+  } catch (e) { S.cache = null; }
+  narrow.addEventListener('change', function () { if (!narrow.matches && !S.selected) autoSelect(); sync(); });
+  if (!narrow.matches) autoSelect();
+  sync();
+  setInterval(function () { renderList(); tickLeases(); renderNotice(); }, 60000);
+  // Pulses pause while the tab is hidden.
+  document.addEventListener('visibilitychange', function () { document.documentElement.classList.toggle('is-hidden', document.hidden); });
+
+  // Keyboard: / searches, arrows move through the list, Esc clears the search or goes back.
+  function focusRow(id) {
+    var el = document.querySelector('.row[data-id="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]');
+    if (el) el.focus({ preventScroll: false });
+  }
+  document.addEventListener('keydown', function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    var a = document.activeElement, typing = a && (a.tagName === 'INPUT' || a.tagName === 'SELECT' || a.tagName === 'TEXTAREA');
+    if (e.key === '/' && !typing) { e.preventDefault(); searchInp.focus(); return; }
+    if (e.key === 'Escape') {
+      if (a === searchInp && searchInp.value) { searchInp.value = ''; searchInp.dispatchEvent(new Event('input')); return; }
+      if (UI.full) { UI.full = false; sync(); return; }
+            if (narrow.matches && S.selected) { S.selected = null; sync(); window.scrollTo(0, S.listY || 0); }
+      return;
+    }
+    if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && a && a.classList && a.classList.contains('row')) {
+      var l = items(), i = -1;
+      l.forEach(function (x, n) { if (x.id === a.getAttribute('data-id')) i = n; });
+      var next = l[i + (e.key === 'ArrowDown' ? 1 : -1)];
+      if (!next) return;
+      e.preventDefault();
+      if (narrow.matches) { var el2 = document.querySelector('.row[data-id="' + (window.CSS && CSS.escape ? CSS.escape(next.id) : next.id) + '"]'); if (el2) el2.focus(); return; }
+      select(next.id); focusRow(next.id);
+    }
+  });
+  connect();
+})();
+</script>
+</body>
+</html>
