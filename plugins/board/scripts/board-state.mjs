@@ -128,6 +128,18 @@ export const readCache = (directory, repo) => readObject(cachePath(directory, re
 
 export const writeCache = (directory, repo, cache) => atomicWrite(cachePath(directory, repo), cache);
 
+/** What to do when work is about to run, or has run, without a claim. Shared so every hook says the same. */
+export const CLAIM_FIRST =
+  "claim it with claim_board_task, save the claim with the board helper (write, then phase working), do the work, then run " +
+  "board:done. For several tasks repeat this for each one, in order: claim, work, board:done, next. The board:next skill " +
+  "has the exact steps; invoke it again if they are not in front of you.";
+
+/** Warning for changes made without a claim, from the edit tools or the shell. */
+export const UNTRACKED =
+  "Warning: files are changing but no board task is claimed. The work is allowed. If it belongs to a task on the board, " +
+  `do this now, before the next change: ${CLAIM_FIRST} If it belongs to none, carry on, tell the user in one line that it ` +
+  "is not tracked, and offer board:add.";
+
 /** Hook output that adds text to the agent's context. */
 export const context = (hookEventName, additionalContext) => ({
   hookSpecificOutput: { hookEventName, additionalContext },

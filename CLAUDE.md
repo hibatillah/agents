@@ -5,7 +5,7 @@ Guidance for agents working in this repo (`hibatillah/agents`). It holds his age
 ## Layout
 
 - Put each plugin under `plugins/<name>/`, with a `.claude-plugin/plugin.json` and each component type in its plugin-standard directory: `skills/`, `commands/`, `agents/`, `hooks/`. Marketplace sources start with `./plugins/`.
-- Put helper files a command or hook runs in `scripts/`, and reference them as `${CLAUDE_PLUGIN_ROOT}/scripts/<file>`. An installed plugin runs from a cache copy, so repo-relative or `~/.claude` paths break.
+- Put the files `hooks.json` runs in `hooks/`, and helpers that skills or commands run, or that several files share, in `scripts/`. Reference them as `${CLAUDE_PLUGIN_ROOT}/hooks/<file>` and `${CLAUDE_PLUGIN_ROOT}/scripts/<file>`. An installed plugin runs from a cache copy, so repo-relative or `~/.claude` paths break.
 - Keep the README "What's inside" table in sync with what exists, in the same change that adds or removes a component.
 - Never put another author's skill in `skills/`. Copy it unmodified into `plugins/hibatillah/external_skills/<name>/`, with the upstream `LICENSE` and a `SOURCE.md` naming the upstream repo, path and commit. `plugin.json` loads `external_skills/` into the `hibatillah` plugin, so no manifest or marketplace entry is needed. List each one in the "Third-party skills" table of `plugins/hibatillah/README.md` (license and source); the credit stays in its `SOURCE.md` and `LICENSE`, and it does not go in the "What's inside" table.
 - Add a `{name, license, info}` entry to `plugins/hibatillah/third-party-sources.json` for each new external skill, then run `uv run plugins/hibatillah/scripts/check_third_party.py`. It checks that every entry matches an `external_skills/` folder with a `SKILL.md`, a `LICENSE` of the declared license and a `SOURCE.md`, and the reverse.
@@ -24,4 +24,4 @@ Guidance for agents working in this repo (`hibatillah/agents`). It holds his age
 - Change a skill's rules only with evidence from his own writing. Say when a rule is an inference.
 - After changing rules in `plugins/hibatillah/skills/tone`, run `uv run plugins/hibatillah/skills/tone/check-voice.py` on a sample draft in each language to confirm the checker still agrees with the rules.
 - Commit and push only when he asks.
-- The board plugin's hook logic is plain `.mjs` in `plugins/board/scripts/`, Node built-ins only; run its tests with `node --test plugins/board/scripts/tests/*.test.mjs`.
+- The board plugin's hooks are plain `.mjs` in `plugins/board/hooks/`, with the shared code and the helper in `plugins/board/scripts/`; Node built-ins only; run its tests with `node --test plugins/board/scripts/tests/*.test.mjs`.

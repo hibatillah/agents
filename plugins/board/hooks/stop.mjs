@@ -1,9 +1,10 @@
 /**
  * Stop hook: a turn that worked on a claimed task ends with board:done or an explicit pause.
  *
- * Without a claim nothing is blocked. If files changed and the agent was not warned about it, the user sees one notice.
+ * Without a claim, a turn that changed files while the board has ready tasks gets one question back: did this belong to one
+ * of them? With no ready tasks nothing is blocked, and the user sees one notice if the agent was not warned.
  */
-import * as state from "./board-state.mjs";
+import * as state from "../scripts/board-state.mjs";
 
 export const MAX_BLOCKS = 3; // per turn, so a broken board can never trap the session
 
@@ -24,11 +25,26 @@ function claimed(directory, sessionId, session, claim, env) {
   };
 }
 
+/** Ready tasks from the last board read, as "title (id)". */
+function openTasks(directory, cwd) {
+  const repo = state.repoName(cwd);
+  return ((repo && state.readCache(directory, repo)?.ready) || []).map((item) => `${item.title} (${item.id})`);
+}
+
+const settleReason = (ready) =>
+  "Files changed in this turn but no board task is claimed. Ready on the board at the last read: " +
+  `${ready.slice(0, 5).join("; ")}. If the work belongs to any of these, bring the board up to date now, one task at a ` +
+  "time: claim it with claim_board_task, save the claim with the board helper (write, then phase working), then run " +
+  "board:done with what was done. If it belongs to none of them, end the turn without repeating yourself; if the user does " +
+  "not know yet that it is untracked, say so in one line and offer board:add.";
+
 function untracked(directory, sessionId, session, payload) {
   const current = state.treeFingerprint(payload.cwd || ".");
   if (session.baseline == null || current === null || current === session.baseline) return null;
+  const ready = session.skip ? [] : openTasks(directory, payload.cwd || ".");
   const notify = !session.skip && !session.warned;
   state.updateSession(directory, sessionId, { baseline: current, ...(notify && { warned: "unclaimed" }) });
+  if (ready.length) return { decision: "block", reason: settleReason(ready) };
   if (!notify) return null;
   return {
     systemMessage: "Files changed in this session without a claimed board task. Use /board:add to record the work.",

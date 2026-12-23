@@ -1,5 +1,5 @@
 /** SessionStart hook: tell the agent which board project this is and what is held or unmerged. */
-import * as state from "./board-state.mjs";
+import * as state from "../scripts/board-state.mjs";
 
 const START =
   "REQUIRED FIRST ACTION: when the user's first message arrives, whatever it says, invoke the board:next skill with " +
@@ -13,6 +13,8 @@ const CONTINUE =
   "every commit with Task: <id>, and invoke the board:done skill as soon as the work is finished. You cannot end a " +
   "turn after working on it without either board:done or the helper's pause command. Any other work you " +
   "know about or are asked for goes on the board with board:add right away, all of it at once, not after this task.";
+const UNCLAIMED =
+  "No board task is claimed in this session. Before you work on a task from the board, " + state.CLAIM_FIRST;
 
 function age(seconds) {
   const minutes = Math.floor(Math.max(seconds, 0) / 60);
@@ -87,7 +89,7 @@ export function handle(payload, env, now = state.nowSeconds()) {
     state.updateSession(directory, sessionId, { baseline: state.treeFingerprint(cwd) });
   }
   if (state.sessionClaim(directory, sessionId)) lines.push(CONTINUE);
-  else if (!session.ran_next) lines.push(START);
+  else lines.push(session.ran_next ? UNCLAIMED : START);
   return reply(lines);
 }
 

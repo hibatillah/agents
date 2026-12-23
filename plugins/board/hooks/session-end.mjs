@@ -1,7 +1,7 @@
 /** SessionEnd hook: release this session's active claims when the Vercel CLI is there. Markers are kept. */
 import { spawnSync } from "node:child_process";
 
-import * as state from "./board-state.mjs";
+import * as state from "../scripts/board-state.mjs";
 
 /** Without the CLI this returns false and the claim lapses when its lease ends. */
 function releaseWithCli(taskId) {

@@ -68,7 +68,7 @@ test("the helper round-trips a marker", (t) => {
   assert.deepEqual([shown.lease_until, shown.reminded_at, shown.epoch, shown.claim_token], [9000, 0, 2, "new"]);
   helper("phase", "msg_9_0", "working");
   assert.equal(helper("show", "msg_9_0").phase, "working");
-  assert.deepEqual(helper("delete", "msg_9_0"), { deleted: "msg_9_0" });
+  assert.equal(helper("delete", "msg_9_0").deleted, "msg_9_0");
   assert.equal(helper("show", "msg_9_0"), null);
 });
 

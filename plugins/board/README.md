@@ -32,10 +32,10 @@ Then run `/board:setup` in your repository. It checks the requirements below, he
 | Event | Behavior |
 | --- | --- |
 | `SessionStart` | Injects the project, a cached board summary, held claims and unmerged task branches, and requires `board:next` as the first action. |
-| `UserPromptSubmit` | Repeats that requirement with each message until `board:next` has run. While a task is claimed, reminds the agent to add any newly asked work to the board. |
+| `UserPromptSubmit` | Repeats that requirement with each message until `board:next` has run. While a task is claimed, reminds the agent to add any newly asked work to the board. While none is claimed, reminds it that your approval ("yes", "do all of them") starts with a claim. |
 | `PreToolUse` | Warns the agent when it edits the project without a claimed, approved, unexpired task, so it can tell you. Once per situation. It never blocks an edit. |
-| `PostToolUse` | Records that work happened on the task. When the agent writes a to-do list, tells it to put those tasks on the board. Once per lease, tells the agent to renew a claim with under 15 minutes left. |
-| `Stop` | Blocks the end of a turn that worked on a claimed task until the agent runs `board:done` or records a pause with a reason (at most 3 times per turn). Without a claim it blocks nothing; it shows you one notice if files changed and the agent was not warned. |
+| `PostToolUse` | Records that work happened on the task. Warns the agent once when a shell command changed files without a claim. When the agent writes a to-do list, tells it to put those tasks on the board. Once per lease, tells the agent to renew a claim with under 15 minutes left. |
+| `Stop` | Blocks the end of a turn that worked on a claimed task until the agent runs `board:done` or records a pause with a reason (at most 3 times per turn). Without a claim, if files changed while the board has ready tasks, it asks the agent once per turn to claim and settle the task the work belongs to. With no ready tasks it blocks nothing, and shows you one notice if the agent was not warned. |
 | `SessionEnd` | Releases this session's active claims when the Vercel CLI is there. Markers stay; lease expiry is the fallback, also after a crash. |
 
 ## Conventions
@@ -48,7 +48,7 @@ Then run `/board:setup` in your repository. It checks the requirements below, he
 ## Limits
 
 - A hook cannot run a skill. It can add instructions or block an action.
-- The edit warning covers the file tools, not files written by shell commands. The `Stop` notice covers those.
+- The warning for shell commands comes after the command, because a hook cannot know beforehand which files it changes.
 - To leave a session untracked, say so. The agent then runs the helper `skip`.
 - With many skills installed, Claude Code drops descriptions from the skill listing to fit its budget, least used first. The hooks name the skills directly, so they do not depend on it. Raising `skillListingBudgetFraction` keeps more descriptions.
 

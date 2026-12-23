@@ -7,12 +7,12 @@ import { fileURLToPath } from "node:url";
 
 import { run } from "../board-marker.mjs";
 import * as state from "../board-state.mjs";
-import { handle as postToolUse } from "../post-tool-use.mjs";
-import { handle as preToolUse } from "../pre-tool-use.mjs";
-import { handle as sessionEnd } from "../session-end.mjs";
-import { handle as sessionStart } from "../session-start.mjs";
-import { handle as stopHook, MAX_BLOCKS } from "../stop.mjs";
-import { handle as userPromptSubmit } from "../user-prompt-submit.mjs";
+import { handle as postToolUse } from "../../hooks/post-tool-use.mjs";
+import { handle as preToolUse } from "../../hooks/pre-tool-use.mjs";
+import { handle as sessionEnd } from "../../hooks/session-end.mjs";
+import { handle as sessionStart } from "../../hooks/session-start.mjs";
+import { handle as stopHook, MAX_BLOCKS } from "../../hooks/stop.mjs";
+import { handle as userPromptSubmit } from "../../hooks/user-prompt-submit.mjs";
 import { git, makeRepo, tempDir } from "./helpers.mjs";
 
 const NOW = 1_000_000;
@@ -105,26 +105,27 @@ describe("SessionStart", () => {
     assert.match(s.start({ cwd: makeRepo(path.join(s.root, "fresh")) }), /no origin remote.*board:next/s);
   });
 
-  test("does not repeat after board:next ran", (t) => {
+  test("after board:next ran, says that board work starts with a claim", (t) => {
     const s = setup(t);
     s.session({ ran_next: true });
     assert.doesNotMatch(s.start(), /REQUIRED FIRST ACTION/);
+    assert.match(s.start({ source: "compact" }), /claim_board_task/);
   });
 });
 
 describe("UserPromptSubmit", () => {
   test("reminds until board:next has run", (t) => {
     const s = setup(t);
-    assert.ok(s.submit());
-    assert.ok(s.submit());
+    assert.match(s.submit(), /has not been read/);
+    assert.match(s.submit(), /has not been read/);
     s.tool("Skill", { skill: "board:next" });
-    assert.equal(s.submit(), null);
+    assert.match(s.submit("yes, do all of them"), /claiming is the first step/);
   });
 
   test("a typed command counts", (t) => {
     const s = setup(t);
     assert.equal(s.submit("/board:next"), null);
-    assert.equal(s.submit(), null);
+    assert.doesNotMatch(s.submit(), /has not been read/);
   });
 
   test("skip silences it", (t) => {
@@ -146,14 +147,14 @@ describe("PreToolUse", () => {
     const output = s.edit();
     assert.deepEqual(Object.keys(output), ["hookSpecificOutput"]);
     assert.deepEqual(Object.keys(output.hookSpecificOutput), ["hookEventName", "additionalContext"]);
-    assert.match(contextOf(output), /edit is allowed/);
+    assert.match(contextOf(output), /work is allowed/);
     assert.equal(s.edit(), null);
   });
 
   test("another session's claim does not count", (t) => {
     const s = setup(t);
     s.save({ session_id: "other" });
-    assert.match(contextOf(s.edit()), /no board task/);
+    assert.match(contextOf(s.edit()), /no board task is claimed/);
   });
 
   test("warns about an unapproved or expired claim only", (t) => {
@@ -195,6 +196,28 @@ describe("PostToolUse", () => {
     const s = setup(t);
     s.save({ lease_until: NOW + 600, session_id: "other" });
     assert.equal(s.tool(), null);
+  });
+
+  test("warns once when a shell command changed files without a claim", (t) => {
+    for (const shell of ["Bash", "PowerShell"]) {
+      const s = setup(t);
+      s.start();
+      assert.equal(s.tool(shell, { command: "ls" }), null);
+      s.file("new.txt");
+      assert.match(s.tool(shell, { command: "sed" }), /no board task is claimed/);
+      assert.equal(s.tool(shell, { command: "sed" }), null);
+    }
+  });
+
+  test("does not warn about shell changes with a claim or when skipped", (t) => {
+    const s = setup(t);
+    s.start();
+    s.file("new.txt");
+    s.session({ skip: true });
+    assert.equal(s.tool("Bash", { command: "sed" }), null);
+    s.session({ skip: null });
+    s.save();
+    assert.equal(s.tool("Bash", { command: "sed" }), null);
   });
 
   test("sends a to-do list to the board once per turn", (t) => {
@@ -286,6 +309,32 @@ describe("Stop", () => {
   });
 });
 
+describe("Stop with ready tasks and no claim", () => {
+  const ready = (s) => state.writeCache(s.data, "acme/widgets", { ready: [{ title: "A", id: "msg_a" }] });
+
+  test("asks once per change to settle the board, also after a warning", (t) => {
+    const s = setup(t);
+    ready(s);
+    s.start();
+    assert.equal(s.stop(), null);
+    s.edit();
+    s.file("new.txt");
+    const output = s.stop();
+    assert.equal(output.decision, "block");
+    assert.match(output.reason, /A \(msg_a\)/);
+    assert.equal(s.stop({ stop_hook_active: true }), null);
+  });
+
+  test("skip silences it", (t) => {
+    const s = setup(t);
+    ready(s);
+    s.start();
+    s.session({ skip: true });
+    s.file("new.txt");
+    assert.equal(s.stop(), null);
+  });
+});
+
 describe("SessionEnd", () => {
   const end = (s, release, reason = "other") => sessionEnd({ session_id: "s1", reason }, s.env, NOW, release);
 
@@ -324,9 +373,9 @@ test("every hook in hooks.json starts, answers in JSON or not at all, and surviv
   const env = { ...process.env, ...s.env, CLAUDE_PLUGIN_ROOT: plugin };
   const payload = JSON.stringify({ session_id: "s1", cwd: s.repo, prompt: "perbaiki é 文", reason: "clear", tool_input: {} });
   for (const [event, groups] of Object.entries(hooks)) {
-    const script = groups[0].hooks[0].command.match(/scripts\/([\w-]+\.mjs)/)[1];
+    const script = groups[0].hooks[0].command.match(/hooks\/([\w-]+\.mjs)/)[1];
     for (const input of [payload, "not json", ""]) {
-      const result = spawnSync("node", [path.join(plugin, "scripts", script)], { input, env, encoding: "utf8" });
+      const result = spawnSync("node", [path.join(plugin, "hooks", script)], { input, env, encoding: "utf8" });
       assert.equal(result.status, 0, event);
       assert.equal(result.stderr, "", event);
       if (result.stdout) JSON.parse(result.stdout);

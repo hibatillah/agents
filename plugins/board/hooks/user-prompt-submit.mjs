@@ -1,5 +1,5 @@
 /** UserPromptSubmit hook: start a new turn, point at board:next until it has run, and catch newly asked work. */
-import * as state from "./board-state.mjs";
+import * as state from "../scripts/board-state.mjs";
 
 const REMINDER =
   "The board has not been read in this session yet. Invoke the board:next skill with the Skill tool now, before you " +
@@ -7,6 +7,11 @@ const REMINDER =
 const NEW_WORK =
   "A board task is claimed. If this message asks for work beyond that task, create a board task for every such item " +
   "with the board:add skill before you continue.";
+const UNCLAIMED =
+  "No board task is claimed. If this message approves or asks for work that is on the board, in any wording (\"yes\", " +
+  "\"continue\", \"do all of them\"), claiming is the first step, before you read code or change files: take the first task, " +
+  state.CLAIM_FIRST +
+  " If it asks for work that is not on the board, add it with board:add first. If it asks for no work, ignore this.";
 
 export function handle(payload, env) {
   const sessionId = payload.session_id;
@@ -23,7 +28,7 @@ export function handle(payload, env) {
   });
   if (typed.size || session.skip) return null;
   if (state.sessionClaim(directory, sessionId)) return state.context("UserPromptSubmit", NEW_WORK);
-  return ranNext ? null : state.context("UserPromptSubmit", REMINDER);
+  return state.context("UserPromptSubmit", ranNext ? UNCLAIMED : REMINDER);
 }
 
 state.runHook(import.meta.url, handle);

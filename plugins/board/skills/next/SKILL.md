@@ -1,6 +1,6 @@
 ---
 name: next
-description: Use when a session starts in a git repository, before anything else, and before the first file edit of any request to build, fix, change, refactor or document something. Also when the user wants the next task or says to pick, claim, start or resume one.
+description: Use when a session starts in a git repository, before anything else, and before the first file edit of any request to build, fix, change, refactor or document something. Also when the user wants the next task or says to pick, claim, start or resume one, or approves tasks you proposed ("yes", "continue", "do all of them").
 ---
 
 # Read the board and start a task
@@ -49,6 +49,8 @@ Never hold a task back to add when the current one is finished. When new work co
 1. `claim_board_task` with `taskId`, `lease: 3600`, `as: "claude"`. If it is refused, stop and tell the user why. Do not try another task.
 2. Write the marker with the helper (`write`): `phase: "claimed"`, `session_id`, `repo`, `channel`, `title`, `epoch`, `claim_token` (the returned `token`), `lease_until`, `worktree_path`, `branch`, and `other_tasks`: the ids of the other board tasks from section 2, or `[]` when this is the only one. The helper refuses a marker without `other_tasks`. It records `head_at_claim`.
 3. Reply on the task thread (`reply_to_board_thread`) with the machine name (`hostname`) and `${CLAUDE_SESSION_ID}`.
+
+**Several tasks approved at once** ("yes", "do all of them"): that approves each task, not work without a claim. Go through them in order, one at a time: claim, write the marker, work, `/board:done`, then claim the next. Never do the work of two tasks under one claim, and never leave the claims for the end.
 
 ## 5. Understand, then ask
 

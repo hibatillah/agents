@@ -71,7 +71,8 @@ function remove(directory, taskId) {
     const baseline = state.treeFingerprint(marker.worktree_path);
     state.updateSession(directory, marker.session_id, { baseline, worked: false, settling: false, warned: null });
   }
-  return { deleted: taskId };
+  const next = "No task is claimed now. If the user approved more tasks, claim the next one before you work on it.";
+  return { deleted: taskId, next };
 }
 
 function change(directory, { command, values, task_id: taskId, value }) {

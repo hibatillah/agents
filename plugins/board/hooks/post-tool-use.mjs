@@ -1,5 +1,5 @@
-/** PostToolUse hook: record which board skills ran and that work happened, and remind once per lease to renew. */
-import * as state from "./board-state.mjs";
+/** PostToolUse hook: record skills and work, warn about untracked shell changes, and remind once per lease to renew. */
+import * as state from "../scripts/board-state.mjs";
 
 const WARN_SECONDS = 15 * 60;
 // Not ExitPlanMode: naming it in a matcher turns off the /plan sidebar.
@@ -8,6 +8,7 @@ const PLAN =
   "You just wrote down planned work. Your own list disappears with this session. Every item that would be its own commit " +
   "must be on the board before you work on any of them: create all the missing ones now with the board:add skill. Steps " +
   "inside one task stay in your list.";
+const SHELL_TOOLS = new Set(["Bash", "PowerShell"]);
 const SKILL_FIELDS = new Map([
   ["board:next", "ran_next"],
   ["board:done", "settling"],
@@ -28,6 +29,18 @@ function record(directory, payload) {
   if (!state.readSession(directory, sessionId).worked) state.updateSession(directory, sessionId, { worked: true });
 }
 
+/** The edit tools have a warning of their own (pre-tool-use). This one catches files changed by a shell command. */
+function shellWarning(directory, payload) {
+  const sessionId = payload.session_id;
+  if (!sessionId || !SHELL_TOOLS.has(payload.tool_name) || state.sessionClaim(directory, sessionId)) return null;
+  const session = state.readSession(directory, sessionId);
+  if (session.skip || session.warned === "unclaimed" || session.baseline == null) return null;
+  const current = state.treeFingerprint(payload.cwd || ".");
+  if (current === null || current === session.baseline) return null;
+  state.updateSession(directory, sessionId, { warned: "unclaimed" });
+  return state.context("PostToolUse", state.UNTRACKED);
+}
+
 /** Once per turn: a to-do list was written, so move its tasks to the board. */
 function planReminder(directory, payload) {
   const sessionId = payload.session_id;
@@ -42,6 +55,8 @@ export function handle(payload, env, now = state.nowSeconds()) {
   const directory = state.dataDir(env);
   if (PLAN_TOOLS.has(payload.tool_name)) return planReminder(directory, payload);
   record(directory, payload);
+  const warning = shellWarning(directory, payload);
+  if (warning) return warning;
   for (const marker of state.listMarkers(directory)) {
     if (marker.session_id !== payload.session_id || !state.isActive(marker, now)) continue;
     const remaining = marker.lease_until - now;

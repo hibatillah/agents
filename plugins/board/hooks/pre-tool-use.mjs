@@ -6,7 +6,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import * as state from "./board-state.mjs";
+import * as state from "../scripts/board-state.mjs";
 
 /** True when the file belongs to the same repo (any worktree of it) and is not ignored by git. */
 function inProject(target, repo) {
@@ -19,11 +19,7 @@ function inProject(target, repo) {
 
 function warning(claim, now, helper) {
   if (!claim) {
-    return [
-      "unclaimed",
-      "Warning: no board task is claimed in this session, so this work is not tracked. The edit is allowed; carry on. " +
-        "Tell the user in one line, and offer to track it with the board:next or board:add skill.",
-    ];
+    return ["unclaimed", state.UNTRACKED];
   }
   const id = claim.task_id;
   if (!state.isActive(claim, now)) {
