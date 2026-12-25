@@ -19,6 +19,8 @@ A slow check stays a command in AGENTS.md. A hook on every edit must be fast.
 
 Write it in the language of the repo's stack and add no dependency for it. It reads one JSON object from stdin. Exit 0 allows. Exit 2 blocks, with the reason on stderr; exit 1 does **not** block. A post-edit hook can't undo the edit. No secrets in the script or the config.
 
+Put the script in `.claude/hooks/` when Claude Code is a target, otherwise in `.codex/hooks/`, and point both configs at the one copy. When the tool the hook runs isn't installed, the script says so on stderr and exits 1: a silent exit 0 looks like a passed check.
+
 ## Config per target
 
 Merge into an existing file; never replace it.
