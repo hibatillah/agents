@@ -1,6 +1,6 @@
 ---
 name: journal-research
-description: Use when the user says "journal research", "jurnal research", "riset jurnal", "lakukan jurnal research untuk X" or "do journal research on X", or wants a guess, number, threshold, claim or design decision validated, proven or disproven with high-ranked journals only (Scopus Q1-Q2, SINTA 1-2). Triggers include "validasi pakai jurnal", "ada jurnalnya nggak", "is there a journal that proves this" and "cari di Scopus/SINTA". Not for ordinary research that may use any web source, news, documentation or product comparisons; use deep-research or a plain search for those.
+description: Use when the user says "journal research", "jurnal research", "riset jurnal", "lakukan jurnal research untuk X" or "do journal research on X", or wants a guess, number, threshold, claim or design decision validated, proven or disproven with high-ranked journals only (Scopus Q1-Q2, SINTA 1-3). Triggers include "validasi pakai jurnal", "ada jurnalnya nggak", "is there a journal that proves this" and "cari di Scopus/SINTA". Not for ordinary research that may use any web source, news, documentation or product comparisons; use deep-research or a plain search for those.
 ---
 
 # Journal Research
@@ -46,7 +46,7 @@ A paper enters the main table only when these cells are filled in this form.
 **Rank:** `Q1 · Software · SJR 2025 · checked on SCImago`, linked. Quartiles differ by subject category and by year, so name both.
 
 - Scopus: open the journal's page on `scimagojr.com` (search the journal name, or web-search `[journal] scimagojr`). It passes when its best category is Q1 or Q2 in the latest year shown. Name that category. Add the quartile in the publication year when it differs (`Q3 in 2009`), and any fitting category that ranks lower. SJR starts in 1999. It fails when Scopus stopped covering the journal before the paper appeared. A renamed journal takes the record of its new title; write both titles.
-- SINTA: look the journal up on `sinta.kemdiktisaintek.go.id/journals`. If that page refuses, use the ministry's accreditation decree (SK), or the certificate or accreditation page on the journal's own site; it passes when it names rank 1 or 2 and its volume range covers the paper. Write `SINTA 2 · {SINTA site, SK or journal page}, Vol. 7 (2024) to Vol. 11 (2028)`, linked.
+- SINTA: look the journal up on `sinta.kemdiktisaintek.go.id/journals`. If that page refuses, use the ministry's accreditation decree (SK), or the certificate or accreditation page on the journal's own site; it passes when it names rank 1, 2 or 3 and its volume range covers the paper. Write `SINTA 2 · {SINTA site, SK or journal page}, Vol. 7 (2024) to Vol. 11 (2028)`, linked.
 - Conference papers, preprints, books and magazines do not pass, whatever their quartile.
 - A homepage claim, a CiteScore quartile or a site that republishes SJR data does not confirm a rank. Write `rank not confirmed` and put the paper under Background.
 
@@ -102,7 +102,7 @@ A passing check means more searching would add little. It does not mean the clai
 | **Supported** | Direct, counted papers show it, and the contrary pass found nothing that outweighs them |
 | **Partly supported** | True only under a condition. Name the condition |
 | **Contradicted** | Direct, counted papers show otherwise |
-| **No evidence yet** | No direct paper counts. Say "I cannot confirm this", then what adapted papers suggest. "No evidence found in Q1-Q2 or SINTA 1-2" is a valid result when the search log backs it |
+| **No evidence yet** | No direct paper counts. Say "I cannot confirm this", then what adapted papers suggest. "No evidence found in Q1-Q2 or SINTA 1-3" is a valid result when the search log backs it |
 
 Judge the exact number, not only the direction. If the user's number fails, give the number or method the papers do support, and label it `Direct`, `Adapted` or `my suggestion`.
 
