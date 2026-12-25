@@ -141,6 +141,8 @@ Output exactly this shape (more in `references/proposal-table.md`):
 
 ## 6. Write, after go
 
+Write only the files the table listed, so list every file in it, a hook's scripts and shared helpers included. A file you find you need later gets a new row and waits for go.
+
 Write in this order: CodeGraph (install, index, MCP entry per target), docs, the marker block, rules, skills, subagents, hooks. After each file, check that its frontmatter or TOML parses, that its linked paths exist, and that the skills it names are installed. Test each hook as `references/hooks.md` says. If the CodeGraph index couldn't be built, leave the CodeGraph note and the MCP entries out and report them as pending, so no agent is told to use an index that doesn't exist. Report the written paths. Don't commit.
 
 ## Marker block
