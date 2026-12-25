@@ -1,6 +1,6 @@
 # Subagents
 
-Only findings that pass the test in SKILL.md step 4 become subagents. Each one owns one repeated procedure in this repo.
+Only findings that pass the procedure test in SKILL.md step 4 and are sent to a subagent by the skill-or-subagent questions there become subagents; the rest are skills (`skills.md`). Each one owns one repeated procedure in this repo.
 
 ## Name and description
 
@@ -29,7 +29,7 @@ Start at step 2. Go up a step only when the job needs judgment across modules. G
 | 3 | `opus` · `low` | changes that need judgment across modules |
 | 4 | `opus` · `medium` | hard reasoning, such as debugging across services |
 
-For Codex and Grok Build, map each step to the same level (small, mid or top) using that agent's current model list, looked up in its docs at run time. Don't hard-code names. If the docs don't say which model sits at which level, write "level unverified" in the row.
+For Codex, map each step to the same level (small, mid or top) using its current model list, looked up in its docs at run time. Don't hard-code names. If the docs don't say which model sits at which level, write "level unverified" in the row.
 
 ## Skills
 
@@ -37,7 +37,6 @@ Match the subagent's job against the descriptions of the installed skills (locat
 
 - Claude: list them under `skills:`. Leave out skills that have `disable-model-invocation: true`.
 - Codex: show the matches followed by "(inherits all)".
-- Grok Build: "not supported".
 - If none fit, write "none installed, search?". The user decides whether to search or skip.
 
 Never name a skill that isn't installed.

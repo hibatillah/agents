@@ -1,6 +1,6 @@
 # Shared docs (Diátaxis)
 
-A doc holds context that at least two rules or subagents need. It is written once and linked from each of them. Write only the docs the findings call for, not a whole docs site.
+A doc is written for the developer and the agent; a rule is written for the agent (SKILL.md step 4). A doc holds context that at least two rules, skills or subagents need. It is written once and linked from each of them. Write only the docs the findings call for, not a whole docs site.
 
 | Folder | Diátaxis kind | Reader is… | Typical content |
 |---|---|---|---|
@@ -13,5 +13,5 @@ A doc holds context that at least two rules or subagents need. It is written onc
 - Create only the folders that get a doc. If `docs/` already uses another layout, follow that layout and note it in the proposal.
 - Each doc is one topic, named after it (`docs/reference/api-routes.md`). Use real paths and commands, check every snippet against the repo, and keep it short, because agents read the whole file.
 - Don't copy a good sub-README. Link it from the docs index instead.
-- Every doc gets a row in the AGENTS.md docs index (`| Working on… | Read first |`), and each rule or subagent that needs it links to it by relative path.
+- Every doc gets a row in the marker block's docs index (`| Working on… | Read first |`), and each rule, skill or subagent that needs it links to it by relative path.
 - On a re-run, remove any doc nothing links to and fix any link to a missing doc.

@@ -24,7 +24,7 @@ Use whichever global package manager the user's other CLIs come from (`bun`, `pn
 bun add -g @colbymchenry/codegraph    # or: pnpm add -g … / npm install -g …
 ```
 
-If the repo pins its dev tools in the manifest, propose a dev dependency instead, and point the MCP configs at `node_modules/.bin/codegraph` (`codegraph.cmd` on Windows). Never pipe a remote script into a shell.
+If the repo pins its dev tools in the manifest, propose a dev dependency instead, and point the MCP configs at `node_modules/.bin/codegraph` (`codegraph.cmd` on Windows). With no Node package manager, download the install script named in the README to a file, read it, say in the install row what it does, and run that file after go. Never pipe a remote script into a shell.
 
 ## Index
 
@@ -40,9 +40,9 @@ Write the MCP entry from `agent-formats.md` into each target's project config. A
 
 ## Verify
 
-Run `claude mcp list` / `codex mcp list`, or open Grok Build's MCP settings. If a CLI isn't available, report the entry as written but not verified.
+Run `claude mcp list` / `codex mcp list`. If a CLI isn't available, report the entry as written but not verified.
 
-## Usage note for the AGENTS.md block
+## Usage note for the marker block
 
 ```markdown
 ### CodeGraph
