@@ -20,6 +20,7 @@ A mix of skills I use day to day, plus desktop themes.
 | [`rate`](skills/rate/SKILL.md) | Skill | Scores and ranks movies, series or dramas you name from IMDb, Letterboxd, MyDramaList and Rotten Tomatoes ratings with one fixed formula, giving a WATCH IT / MAYBE / SKIP IT verdict. Add `personal` to also score them against your taste. Never invents a score. |
 | [`journal-research`](skills/journal-research/SKILL.md) | Skill | Checks a guess, number or claim against Scopus Q1-Q2 and SINTA 1-3 journals and returns a verdict that separates what is proven directly, what is borrowed from another setting and what nobody has shown |
 | [`premortem`](skills/premortem/SKILL.md) | Skill | Treats a project as already failed, before building or before production, collects your reasons first, then ties each reason to evidence and ranks it Stop, Soon or Accept |
+| [`vet-repo`](skills/vet-repo/SKILL.md) | Skill | Checks whether someone else's repository does harm before you install or use it: reads it first, runs it only in an isolated sandbox when something stays unexplained, and reports `signs of harm`, `no signs found` or `can't judge`, never `safe` |
 | [`setup-agents`](skills/setup-agents/SKILL.md) | Skill | Reads a settled codebase and sets up its agent layer for Claude Code and Codex: AGENTS.md or CLAUDE.md, path-scoped rules, shared docs, skills (preferred over subagents), hooks and CodeGraph, all from the repo's own patterns. Re-run as the project grows (manual only) |
 | [`add-issues`](skills/add-issues/SKILL.md) | Skill | Turns a discussion into tracker issues written as decision-locked specs (manual only) |
 | [`run-issues`](skills/run-issues/SKILL.md) | Skill | Implements tracker issues from spec check to PRs, gated on each issue's acceptance checklist (manual only) |
@@ -44,6 +45,7 @@ The plugin also loads skills copied from other authors, each under its upstream 
 | `documentation-and-adrs` | MIT | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) |
 | `documentation-writer` | MIT | [github/awesome-copilot](https://github.com/github/awesome-copilot) |
 | `find-skills` | MIT | [vercel-labs/skills](https://github.com/vercel-labs/skills) |
+| `isometric-technical-drawing` | MIT | [Smintfy/skills](https://github.com/Smintfy/skills) |
 | `privacy-policy` | MIT | [phuryn/pm-skills](https://github.com/phuryn/pm-skills) |
 | `security-audit` | MIT | [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill) |
 | `subagent-creator` | CC-BY-4.0 | [tech-leads-club/agent-skills](https://github.com/tech-leads-club/agent-skills) |
