@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Set up the board plugin
 
-Check what the plugin needs, fix what is missing together with the user, then offer the Tasks viewer. This takes the place of `board:next` for this message; `board:next` comes at the end.
+Check what the plugin needs, fix what is missing together with the user, then offer a UI for the tasks. This takes the place of `board:next` for this message; `board:next` comes at the end.
 
 Read `${CLAUDE_PLUGIN_ROOT}/references/conventions.md` first.
 
@@ -38,9 +38,16 @@ Go through the failures in order. You cannot sign in or install Node for the use
 - **Repository:** ask for the remote URL, then run `git remote add origin <url>`. The project name comes from it.
 - **Project:** ask whether to add it as `<project>`, and which tasks go in first. A project appears on the board with its first task, so create them with `board:add`. Never create a test task.
 
-## 3. Offer the Tasks viewer
+## 3. Offer a UI for the tasks
 
-Optional. Ask once; if the user declines, go to step 4. It is a read-only page on claude.ai that lists the user's board by project and opens task threads. The page file is `${CLAUDE_SKILL_DIR}/assets/tasks-viewer.html`.
+Say that their tasks live in Vercel Board and that the plugin ships no app. Ask once, with these choices, the first as the default; if they decline, go to step 4.
+
+1. **Build their own UI** (suggest this). Show the [example Tasks page](https://claude.ai/artifact/AgupW7zxfFdt73vAA1shQw): a read-only claude.ai page that lists tasks by project and opens threads, read through the Vercel connector. It is one example, not a template they must follow. For their own, read `${CLAUDE_PLUGIN_ROOT}/references/schema.md` so the fields need no working out. Build only when they ask.
+2. **Publish the ready viewer** to their own account, as below.
+
+### Publish the ready viewer
+
+The page file is `${CLAUDE_SKILL_DIR}/assets/tasks-viewer.html`.
 
 1. You need a tool that publishes artifacts. Without one, say that the viewer needs a claude.ai sign-in and stop here.
 2. List the user's artifacts. If one titled "Tasks" is already this viewer, give its link instead of publishing a second one.
