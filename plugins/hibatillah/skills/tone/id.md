@@ -42,3 +42,14 @@ Everything written for someone else to read uses one register: portfolio, blog, 
 - Academic words as a default: "merupakan", "memiliki", "melakukan", stacked passives. Formal academic text is template-driven, so it is not evidence of his voice.
 - Promotional words, em dashes, emoji.
 - Translating technical terms he keeps in English, including ordinary words that act as terms (writer, reader, lock, transaction, row).
+
+## Formal letters
+
+Use this for a surat lamaran or an official request to HR or an institution, or when he asks for formal. For these texts it replaces "One register" and "Not his voice".
+
+- "saya" for himself, "Bapak/Ibu" for the reader. Never "aku", "kamu", or "pak" at clause ends.
+- Open with "Yth. ...," then "Dengan hormat,". Close with "Atas perhatian Bapak/Ibu, saya ucapkan terima kasih." and "Hormat saya,".
+- Order: who he is, the position, relevant work, relevant skills, attachments, thanks.
+- Standard formal words are fine ("melalui surat ini", "mengajukan", "saya lampirkan"). No chat words, and no "jadi" or "terus" as connectors.
+- Technical terms stay English.
+- Facts only. No praise of himself or of the reader.
